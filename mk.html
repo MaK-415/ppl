@@ -1,0 +1,3313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1D4ED8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Writing Lab" />
+  <title>English Writing Lab — 個人英文作文 AI 學習網站</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            ice: '#F4F7FB',
+            brand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              500: '#2563EB',
+              600: '#1D4ED8',
+              700: '#1E40AF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter + Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tesseract.js v5 CDN (本機圖片 OCR) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <!-- PDF.js v3.11 CDN (本機 PDF 文字層擷取) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    html, body {
+      background-color: #F4F7FB;
+      color: #0F172A;
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* 防止 iPhone Safari 點擊表單元素時畫面自動放大 (font-size 必須 >= 16px) */
+    input, textarea, select {
+      font-size: 16px !important;
+      line-height: 1.5;
+    }
+
+    /* 單手觸控友善最小點擊高度 44px */
+    .touch-btn {
+      min-height: 44px;
+    }
+
+    /* 底部安全區域適配 */
+    .nav-safe-bottom {
+      padding-bottom: calc(0.35rem + var(--safe-bottom));
+    }
+
+    .main-safe-bottom {
+      padding-bottom: calc(6.75rem + var(--safe-bottom));
+    }
+
+    /* 隱藏水平捲動條但維持觸控滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 現代藍白卡片風格 */
+    .lab-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- 頂部固定狀態列 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-bold text-slate-900 truncate leading-tight">English Writing Lab</h1>
+          <p class="text-[11px] text-slate-500 truncate">學測英文作文 · 個人本機學習與分析平台</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="badge-ai-status" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+          離線規則就緒
+        </span>
+        <span id="badge-db-status" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
+          IndexedDB
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容動態渲染容器 -->
+  <main id="app-container" class="max-w-2xl mx-auto px-4 pt-4 main-safe-bottom">
+    <div class="lab-card p-8 text-center text-sm text-slate-500">
+      正在初始化個人學習資料庫...
+    </div>
+  </main>
+
+  <!-- 反白選取即收錄浮動工具列 (Highlight-to-Save Toolbar) -->
+  <div id="selection-toolbar" class="fixed bottom-20 inset-x-3 z-40 hidden justify-center pointer-events-none">
+    <div class="pointer-events-auto max-w-md w-full bg-slate-900/95 backdrop-blur-md text-white px-3.5 py-2.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center justify-between gap-2">
+      <div class="min-w-0 flex-1">
+        <div class="text-[10px] text-blue-300 font-semibold">已反白選取英文片段：</div>
+        <div id="selection-preview-text" class="text-xs font-medium truncate text-slate-100"></div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="openQuickSaveSelectionModal('pattern')" class="px-2.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold active:scale-95 transition">
+          + 存為句型
+        </button>
+        <button type="button" onclick="openQuickSaveSelectionModal('collocation')" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold active:scale-95 transition">
+          + 存為搭配詞/詞彙
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部單手操作 5 大分頁導覽列 -->
+  <nav aria-label="主導覽列" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 nav-safe-bottom">
+    <div class="max-w-2xl mx-auto grid grid-cols-5 px-1 pt-1">
+      <button type="button" data-tab="home" class="nav-tab-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1 text-blue-700 bg-blue-50/80 font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+        </svg>
+        <span class="text-[11px]">首頁</span>
+      </button>
+
+      <button type="button" data-tab="import" class="nav-tab-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1 text-slate-500 hover:text-slate-900 font-medium transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+        </svg>
+        <span class="text-[11px]">匯入分析</span>
+      </button>
+
+      <button type="button" data-tab="library" class="nav-tab-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1 text-slate-500 hover:text-slate-900 font-medium transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        </svg>
+        <span class="text-[11px]">素材庫</span>
+      </button>
+
+      <button type="button" data-tab="practice" class="nav-tab-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1 text-slate-500 hover:text-slate-900 font-medium transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+        </svg>
+        <span class="text-[11px]">練習區</span>
+      </button>
+
+      <button type="button" data-tab="records" class="nav-tab-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1 text-slate-500 hover:text-slate-900 font-medium transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+        </svg>
+        <span class="text-[11px]">紀錄備份</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 全域 Toast 提示容器 (取代原生 alert) -->
+  <div id="toast-container" class="fixed bottom-24 inset-x-4 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- 全域 Modal 彈窗容器 (取代原生 confirm 與編輯表單) -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 0. 動態 PWA Manifest 註冊與 PDF.js Worker 初始化
+     * ============================================================================
+     */
+    (function bootstrapPlatform() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#1D4ED8"/><text x="96" y="118" font-family="sans-serif" font-size="82" font-weight="bold" fill="#FFFFFF" text-anchor="middle">EW</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'English Writing Lab — 個人英文作文 AI 學習網站',
+          short_name: 'Writing Lab',
+          description: '台灣高中生學測英文作文：考卷 OCR 洗淨、句型與搭配詞深度分析、IndexedDB 個人素材庫與寫作練習',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#F4F7FB',
+          theme_color: '#1D4ED8',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+    })();
+
+    /**
+     * ============================================================================
+     * 1. 核心常數、分類定義與學測精選預載素材
+     * ============================================================================
+     */
+    const CATEGORY_MAP = {
+      pattern: { label: '實用句型', badge: 'bg-blue-50 text-blue-700 border-blue-200' },
+      vocab: { label: '進階詞彙', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+      collocation: { label: '搭配詞', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      rhetoric: { label: '論述技巧', badge: 'bg-purple-50 text-purple-700 border-purple-200' }
+    };
+
+    const MASTERY_MAP = {
+      unlearned: { label: '尚未學會', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
+      learning: { label: '正在學習', badge: 'bg-blue-100 text-blue-800 border-blue-200' },
+      mastered: { label: '已掌握', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+    };
+
+    const GSAT_THEMES = [
+      '健康與運動',
+      '環境與永續',
+      '科技與AI',
+      '校園與學習',
+      '社會與文化',
+      '個人成長與價值觀'
+    ];
+
+    const MISTAKE_CATEGORIES = [
+      '文法結構錯誤',
+      '搭配詞誤用',
+      '中式英文 (Chinglish)',
+      '時態與語態錯誤',
+      '單複數與冠詞',
+      '拼字與標點符號'
+    ];
+
+    // 學測作文題庫（供模式 5：學測作文議題論述使用）
+    const GSAT_ESSAY_TOPICS = [
+      {
+        id: 'essay-ai',
+        theme: '科技與AI',
+        title: '高中生依賴生成式 AI 寫作業的利與弊',
+        guideZh: '請寫一段約 80～120 字的英文段落，先說明 AI 工具在整理資料上的便利性，再轉折指出過度依賴可能削弱獨立思考能力，並提出平衡使用之道。',
+        guideEn: 'Prompt: While generative AI offers instant assistance for high school students, overreliance may hinder critical thinking. Discuss both sides and propose a balanced approach.',
+        checklist: [
+          '第一句有清楚的主題句 (Topic Sentence)',
+          '使用至少一個轉折語氣（如 However / Yet / While）',
+          '包含具體原因或舉例說明',
+          '最後一句有總結或行動呼籲'
+        ]
+      },
+      {
+        id: 'essay-eco',
+        theme: '環境與永續',
+        title: '校園減塑行動與環保意識的落實',
+        guideZh: '請寫一段約 80～120 字的英文段落，描述校園一次性塑膠垃圾的問題，並提出一項具體可行的學生減塑行動與其長遠效益。',
+        guideEn: 'Prompt: Plastic waste from takeout meals remains a pressing issue on campus. Propose a practical solution for students and explain its positive impact.',
+        checklist: [
+          '明確點出問題現況（Problem）',
+          '提出具體解決方案（Solution）',
+          '說明實施後的正面影響（Impact）',
+          '正確使用因果連接詞（Consequently / Therefore / Lead to）'
+        ]
+      },
+      {
+        id: 'essay-health',
+        theme: '健康與運動',
+        title: '規律運動對緩解高中生課業壓力的幫助',
+        guideZh: '請寫一段約 80～120 字的英文段落，論述高三生在繁重課業下為何仍應維持規律運動，並說明運動對身心專注力的益處。',
+        guideEn: 'Prompt: Many high school seniors skip exercise to study longer. Explain why regular physical activity actually enhances academic performance and mental well-being.',
+        checklist: [
+          '破題點出運動與課業並非零和競爭',
+          '列舉運動對身體或情緒的具體好處',
+          '使用進階動詞或搭配詞（如 relieve stress / boost concentration）',
+          '結論句呼應主旨'
+        ]
+      },
+      {
+        id: 'essay-growth',
+        theme: '個人成長與價值觀',
+        title: '面對挫折與失敗時的轉念與成長',
+        guideZh: '請寫一段約 80～120 字的英文段落，說明面對考試失利或比賽挫折時，如何從失敗中汲取教訓並轉化為前進動力。',
+        guideEn: 'Prompt: Setbacks are inevitable in life. Explain how students can turn academic or personal failures into valuable stepping stones toward success.',
+        checklist: [
+          '使用讓步句型承認挫折帶來的沮喪感',
+          '轉折說明從錯誤中學習的重要性',
+          '句型長短交錯，避免全部使用簡單句',
+          '結尾展現積極正面的價值觀'
+        ]
+      }
+    ];
+
+    // 首次開啟資料庫為空時自動預載的 4 筆精選學測高分素材
+    const INITIAL_STARTER_MATERIALS = [
+      {
+        id: 'starter-1',
+        category: 'pattern',
+        theme: '健康與運動',
+        mastery: 'unlearned',
+        english: 'The + 比較級 + S + V, the + 比較級 + S + V',
+        chinese: '越……，就越……（表示兩個變數成正比變化）',
+        structure: 'The + 形容詞/副詞比較級 (+ 名詞) + 主詞 + 動詞, the + 形容詞/副詞比較級 (+ 名詞) + 主詞 + 動詞',
+        usage: '適用條件：表達因果遞進關係。適用作文情境：非常適合放在結論段強調行動重要性，或第二段分析習慣與結果的關聯。',
+        nuance: '句型替換：As [S + V] more, [S + V] increasingly...｜常見錯誤：忘記在兩個子句開頭都加上定冠詞 The，或誤將比較級寫成原級。',
+        exampleEn: 'The quicker lactic acid can be removed from muscle tissue, the quicker athletes are able to recover from a demanding workout.',
+        exampleZh: '乳酸越快從肌肉組織中被排除，運動員就能越快從高強度的訓練中恢復。',
+        sourceBook: '學測閱讀精選 · 冷水浴療法',
+        pageNumber: 'Unit 16',
+        createdAt: Date.now() - 40000
+      },
+      {
+        id: 'starter-2',
+        category: 'pattern',
+        theme: '個人成長與價值觀',
+        mastery: 'learning',
+        english: 'A be derived from B (N / V-ing)',
+        chinese: 'A 源自於 B；從 B 中獲得 A（好處、靈感、成就感）',
+        structure: '主詞 (抽象名詞如 benefits / satisfaction / inspiration) + be derived from + 名詞 / 動名詞 (V-ing)',
+        usage: '適用條件：正式議論文中用來取代口語的 get... from...。適用作文情境：論述閱讀、志工服務、運動或團隊合作帶來的深層收穫。',
+        nuance: '同義替換：stem from / originate from / be gained from｜常見錯誤：from 為介系詞，後方若接動詞務必改為 V-ing（不可接原形動詞）。',
+        exampleEn: 'Tremendous satisfaction and resilience can be derived from overcoming obstacles through persistent effort.',
+        exampleZh: '透過不懈努力克服障礙，可以從中獲得巨大的成就感與韌性。',
+        sourceBook: '學測閱讀精選 · 冷水浴療法',
+        pageNumber: 'Unit 16',
+        createdAt: Date.now() - 30000
+      },
+      {
+        id: 'starter-3',
+        category: 'vocab',
+        theme: '環境與永續',
+        mastery: 'unlearned',
+        english: 'curb (v.)',
+        chinese: '遏止、抑制、控制（負面現象或問題的擴散）',
+        structure: '及物動詞 (vt.)｜常見搭配詞：curb swelling and pain（抑制腫痛）、curb pollution（遏止污染）、curb excessive smartphone use（節制過度使用手機）',
+        usage: '適用條件：後接負面或過度發展的事物。適用作文情境：環保減碳、改善網路成癮、控制消費衝動等「解決問題型」段落。',
+        nuance: '同義詞語氣差異：stop（語氣太口語單薄）、control（中性控制）、curb（正式書面語，強調「勒住、遏止惡化」）、alleviate（減輕痛苦程度）。',
+        exampleEn: 'Strict school regulations and self-discipline are both necessary to curb students’ overreliance on mobile phones.',
+        exampleZh: '嚴格的校規與自律對於遏止學生過度依賴手機都是必要的。',
+        sourceBook: '學測閱讀精選 · 冷水浴療法',
+        pageNumber: 'Unit 16',
+        createdAt: Date.now() - 20000
+      },
+      {
+        id: 'starter-4',
+        category: 'collocation',
+        theme: '科技與AI',
+        mastery: 'learning',
+        english: 'plunge into + N / V-ing',
+        chinese: '跳入（水中）；驟然投入、陷入（某種狀態或活動）',
+        structure: '不及物動詞片語｜常見搭配詞：plunge into an icy lake（跳入冰湖）、plunge into despair（陷入絕望）、plunge into intense preparation（全心投入緊鑼密鼓的準備）',
+        usage: '適用條件：具畫面感與戲劇張力的動作或心理轉折。適用作文情境：記敘文描寫突如其來的挑戰，或議論文描寫社會迅速進入 AI 時代。',
+        nuance: '同義替換：dive into / immerse oneself in / fall into｜常見錯誤：plunge 為不及物動詞，接名詞前不可漏掉介系詞 into。',
+        exampleEn: 'Without adequate digital literacy, teenagers may blindly plunge into the ocean of online misinformation.',
+        exampleZh: '若缺乏足夠的數位素養，青少年可能會盲目陷入網路假訊息的汪洋中。',
+        sourceBook: '學測閱讀精選 · 冷水浴療法',
+        pageNumber: 'Unit 16',
+        createdAt: Date.now() - 10000
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. IndexedDB 資料庫層 (`EnglishWritingLabDB`) + LocalStorage 備援
+     * ============================================================================
+     */
+    const DB = {
+      dbName: 'EnglishWritingLabDB',
+      version: 1,
+      instance: null,
+      fallbackMode: false,
+      fallbackKey: 'EWL_DB_FALLBACK_V1',
+
+      async init() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) {
+            this.fallbackMode = true;
+            this.updateBadge();
+            resolve();
+            return;
+          }
+          try {
+            const req = indexedDB.open(this.dbName, this.version);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('materials')) {
+                db.createObjectStore('materials', { keyPath: 'id' });
+              }
+              if (!db.objectStoreNames.contains('practiceLogs')) {
+                db.createObjectStore('practiceLogs', { keyPath: 'id' });
+              }
+              if (!db.objectStoreNames.contains('mistakes')) {
+                db.createObjectStore('mistakes', { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = (e) => {
+              this.instance = e.target.result;
+              this.fallbackMode = false;
+              this.updateBadge();
+              resolve();
+            };
+            req.onerror = () => {
+              this.fallbackMode = true;
+              this.updateBadge();
+              resolve();
+            };
+          } catch (err) {
+            this.fallbackMode = true;
+            this.updateBadge();
+            resolve();
+          }
+        });
+      },
+
+      updateBadge() {
+        const el = document.getElementById('badge-db-status');
+        if (!el) return;
+        if (this.fallbackMode) {
+          el.textContent = 'LocalStorage';
+          el.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200';
+        } else {
+          el.textContent = 'IndexedDB';
+          el.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200';
+        }
+      },
+
+      _readLS() {
+        try {
+          const raw = localStorage.getItem(this.fallbackKey);
+          return raw ? JSON.parse(raw) : { materials: [], practiceLogs: [], mistakes: [] };
+        } catch (e) {
+          return { materials: [], practiceLogs: [], mistakes: [] };
+        }
+      },
+
+      _writeLS(data) {
+        localStorage.setItem(this.fallbackKey, JSON.stringify(data));
+      },
+
+      async getAll(storeName) {
+        if (this.fallbackMode || !this.instance) {
+          const data = this._readLS();
+          return Array.isArray(data[storeName]) ? data[storeName] : [];
+        }
+        return new Promise((resolve) => {
+          try {
+            const tx = this.instance.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          } catch (e) {
+            resolve([]);
+          }
+        });
+      },
+
+      async put(storeName, item) {
+        if (this.fallbackMode || !this.instance) {
+          const data = this._readLS();
+          if (!data[storeName]) data[storeName] = [];
+          const idx = data[storeName].findIndex(x => x.id === item.id);
+          if (idx >= 0) data[storeName][idx] = item;
+          else data[storeName].push(item);
+          this._writeLS(data);
+          return item;
+        }
+        return new Promise((resolve, reject) => {
+          const tx = this.instance.transaction(storeName, 'readwrite');
+          const req = tx.objectStore(storeName).put(item);
+          req.onsuccess = () => resolve(item);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async delete(storeName, id) {
+        if (this.fallbackMode || !this.instance) {
+          const data = this._readLS();
+          if (data[storeName]) {
+            data[storeName] = data[storeName].filter(x => x.id !== id);
+            this._writeLS(data);
+          }
+          return;
+        }
+        return new Promise((resolve, reject) => {
+          const tx = this.instance.transaction(storeName, 'readwrite');
+          const req = tx.objectStore(storeName).delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async clear(storeName) {
+        if (this.fallbackMode || !this.instance) {
+          const data = this._readLS();
+          data[storeName] = [];
+          this._writeLS(data);
+          return;
+        }
+        return new Promise((resolve, reject) => {
+          const tx = this.instance.transaction(storeName, 'readwrite');
+          const req = tx.objectStore(storeName).clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 3. 圖片預處理增強 OCR (Canvas 灰階與高對比二值化) + 考卷亂碼自動洗淨器
+     * ============================================================================
+     */
+    const ImagePreprocessor = {
+      /**
+       * 使用離屏 Canvas 將拍攝的考卷照片縮放至安全解析度（避免 iPhone 爆記憶體），
+       * 並進行灰階化與高對比二值化，有效濾除淡鉛筆筆跡與紙張陰影雜訊。
+       */
+      async enhanceExamImage(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            try {
+              const MAX_DIM = 1800;
+              let w = img.width;
+              let h = img.height;
+              if (w > MAX_DIM || h > MAX_DIM) {
+                const ratio = Math.min(MAX_DIM / w, MAX_DIM / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+
+              const imageData = ctx.getImageData(0, 0, w, h);
+              const data = imageData.data;
+
+              // 計算平均亮度以動態決定二值化門檻
+              let lumSum = 0;
+              const pixelCount = w * h;
+              for (let i = 0; i < data.length; i += 4) {
+                const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                lumSum += lum;
+              }
+              const avgLum = lumSum / pixelCount;
+              // 略低於平均亮度的門檻可把鉛筆字跡與紙張灰底轉為純白，保留深色印刷油墨
+              const threshold = Math.max(95, Math.min(185, avgLum * 0.82));
+
+              for (let i = 0; i < data.length; i += 4) {
+                const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                const val = lum < threshold ? 0 : 255;
+                data[i] = val;
+                data[i + 1] = val;
+                data[i + 2] = val;
+              }
+
+              ctx.putImageData(imageData, 0, 0);
+              URL.revokeObjectURL(url);
+              canvas.toBlob((blob) => {
+                if (blob) resolve(blob);
+                else reject(new Error('Canvas 影像轉換失敗'));
+              }, 'image/png');
+            } catch (err) {
+              URL.revokeObjectURL(url);
+              reject(err);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('無法讀取圖片檔案'));
+          };
+          img.src = url;
+        });
+      }
+    };
+
+    const ExamSanitizer = {
+      /**
+       * 考卷亂碼自動洗淨器 (Smart Exam Sanitizer)：
+       * 1. 移除常見考卷頁首頁尾與亂碼符號（如 & ; | = ~ * # ^）
+       * 2. 清除題號與選項標記，如 (A)、(B)、1-8、24.、Part 2、Unit 16
+       * 3. 將連續底線 ___ 或點點 ... 統一轉為 [空格]
+       * 4. 過濾掉沒有母音或明顯是 OCR 誤判的無意義碎片 token
+       */
+      sanitize(rawText) {
+        if (!rawText) return { cleanedText: '', blankCount: 0, removedNoiseCount: 0 };
+
+        let text = String(rawText);
+        let removedNoiseCount = 0;
+
+        // 1. 將連續底線或連續點號（克漏字/文意選填空格）統一轉為 [空格]
+        text = text.replace(/[_＿]{2,}|\.{4,}|-{3,}/g, ' [空格] ');
+
+        // 2. 移除考卷常見區塊標題與頁碼雜訊 (如 Part 2, Unit 16, 1-8)
+        text = text.replace(/\b(Part|Unit|Section|Test)\s*\d+\b/gi, () => {
+          removedNoiseCount++;
+          return ' ';
+        });
+        text = text.replace(/\b\d{1,2}\s*[-–~]\s*\d{1,2}\b/g, () => {
+          removedNoiseCount++;
+          return ' ';
+        });
+
+        // 3. 移除題號與選項括號，如 (1), (12), (A), (B), [A], 24.
+        text = text.replace(/[\(\[（【]\s*([A-Ja-j]|\d{1,2})\s*[\)\]）】]/g, () => {
+          removedNoiseCount++;
+          return ' ';
+        });
+        text = text.replace(/(^|\s)\d{1,2}\.(?=\s|[A-Z])/g, ' ');
+
+        // 4. 移除管線、等號、波浪號、井字號、分號等非正常英文文章符號
+        text = text.replace(/[|│¦=~*#^@\\/<>§¶†‡•●■□▪▫]/g, () => {
+          removedNoiseCount++;
+          return ' ';
+        });
+        text = text.replace(/[&;]+/g, () => {
+          removedNoiseCount++;
+          return ' ';
+        });
+
+        // 5. 逐詞過濾 OCR 碎片亂碼 token
+        const validShortWords = new Set([
+          'a', 'i', 'an', 'as', 'at', 'be', 'by', 'do', 'go', 'he', 'if', 'in',
+          'is', 'it', 'me', 'my', 'no', 'of', 'on', 'or', 'so', 'to', 'up', 'us', 'we',
+          'and', 'are', 'but', 'can', 'for', 'had', 'has', 'her', 'him', 'his', 'how',
+          'its', 'may', 'new', 'not', 'now', 'off', 'old', 'one', 'our', 'out', 'own',
+          'put', 'run', 'say', 'see', 'set', 'she', 'the', 'too', 'try', 'two', 'use',
+          'way', 'who', 'why', 'yes', 'yet', 'you'
+        ]);
+
+        const tokens = text.split(/\s+/);
+        const cleanTokens = [];
+
+        for (const tok of tokens) {
+          if (tok === '[空格]') {
+            cleanTokens.push(tok);
+            continue;
+          }
+          // 剝除前後標點以檢查核心字母
+          const core = tok.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '');
+          if (!core) {
+            removedNoiseCount++;
+            continue;
+          }
+          const lower = core.toLowerCase();
+
+          // 排除單一孤立英文字母（除了 a 與 I）
+          if (/^[a-zA-Z]$/.test(core) && lower !== 'a' && lower !== 'i') {
+            removedNoiseCount++;
+            continue;
+          }
+
+          // 排除兩字母但不在常見英文短字清單中的亂碼（如 Eo, Su, WBA 等）
+          if (/^[a-zA-Z]{2}$/.test(core) && !validShortWords.has(lower)) {
+            removedNoiseCount++;
+            continue;
+          }
+
+          // 排除全大寫無母音縮寫亂碼（如 WBA, RRL, PVE, EEE）
+          if (/^[A-Z]{2,5}$/.test(core) && !['AI', 'UK', 'US', 'UN', 'EU', 'TV', 'IQ', 'EQ', 'OK', 'IT'].includes(core)) {
+            removedNoiseCount++;
+            continue;
+          }
+
+          // 排除 3 字母以上卻完全沒有母音 (a, e, i, o, u, y) 的 OCR 亂碼
+          if (/^[a-zA-Z]{3,}$/.test(core) && !/[aeiouy]/i.test(core)) {
+            removedNoiseCount++;
+            continue;
+          }
+
+          // 排除英數夾雜亂碼（如 1a, b2, 3x）
+          if (/[a-zA-Z]/.test(core) && /\d/.test(core)) {
+            removedNoiseCount++;
+            continue;
+          }
+
+          cleanTokens.push(tok);
+        }
+
+        let cleanedText = cleanTokens
+          .join(' ')
+          .replace(/\s+([.,?!;:])/g, '$1')
+          .replace(/(\[空格\]\s*){2,}/g, '[空格] ')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+
+        const blankCount = (cleanedText.match(/\[空格\]/g) || []).length;
+
+        return { cleanedText, blankCount, removedNoiseCount };
+      },
+
+      /**
+       * 品質守門員：判斷一段文字是否為合法且有意義的英文句子／詞組，
+       * 嚴格防止亂碼碎片被當成推薦句型。
+       */
+      isValidEnglishSegment(seg) {
+        if (!seg || typeof seg !== 'string') return false;
+        const trimmed = seg.trim();
+        if (trimmed.length < 6) return false;
+        if (/[&;|=~*#^\\<>]/.test(trimmed)) return false;
+        const words = trimmed.match(/[a-zA-Z]{2,}/g) || [];
+        return words.length >= 2;
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 4. 雙軌制「句型與搭配詞深度分析引擎」
+     *    - 軌道一：離線學測高頻句型與搭配詞深度偵測引擎（零記憶體、即時可用）
+     *    - 軌道二：瀏覽器本機小型語言模型 (Transformers.js v3) + 零記憶體 Prompt 複製
+     * ============================================================================
+     */
+    const GSATDeepAnalyzer = {
+      // 軌道一：學測高頻句型偵測規則庫
+      patternRules: [
+        {
+          id: 'pat-the-more',
+          title: 'The + 比較級 ..., the + 比較級 ...（越……，就越……）',
+          regex: /\bThe\s+(?:more|less|[a-z]+er)\b[^.?!]{4,90},\s*the\s+(?:more|less|[a-z]+er)\b[^.?!]{4,90}[.?!]?/i,
+          chinese: '越……，就越……（表達兩個條件或結果之間的遞進正比關係）',
+          structure: 'The + 比較級 (+ S + V), the + 比較級 (+ S + V)',
+          usage: '使用條件：強調隨著前項程度增加，後項結果也隨之提升。適用作文情境：結論段呼籲行動、論述習慣養成或環境保護的急迫性。',
+          nuance: '句型替換：As [S + V] more, [S + V] increasingly...｜常見錯誤：後半句漏寫定冠詞 the，或比較級形態拼錯（如 more quicker）。',
+          derivedEn: 'The more effort high school students invest in critical reading, the better they will perform in GSAT English writing.',
+          derivedZh: '高中生在批判性閱讀上投入越多心力，他們在學測英文寫作上的表現就會越好。',
+          defaultTheme: '校園與學習'
+        },
+        {
+          id: 'pat-derived-from',
+          title: 'be derived from + N / V-ing（源自於……／從……中獲得）',
+          regex: /\b(?:be|is|are|was|were|been|being|can be|could be|may be|might be)?\s*derived\s+from\b[^.?!]{2,80}[.?!]?/i,
+          chinese: '源自於……；從……中獲得（好處、知識、成就感等）',
+          structure: 'S (抽象名詞) + be derived from + N / V-ing',
+          usage: '使用條件：正式議論文用來取代口語的 get... from...。適用作文情境：探討閱讀、運動、志工服務或科技應用所帶來的深層效益。',
+          nuance: '句型替換：stem from / originate from / be gained through｜常見錯誤：from 後方接動詞時忘記改為動名詞 V-ing。',
+          derivedEn: 'Numerous physical and mental benefits can be derived from maintaining a regular exercise routine.',
+          derivedZh: '維持規律的運動習慣可以從中獲得許多身心上的益處。',
+          defaultTheme: '健康與運動'
+        },
+        {
+          id: 'pat-as-soon-as',
+          title: 'As soon as + S + V, S + V（一……就……）',
+          regex: /\bAs\s+soon\s+as\b[^.?!]{4,90},\s*[^.?!]{4,90}[.?!]?/i,
+          chinese: '一……就……（強調兩個動作在時間上緊密相連）',
+          structure: 'As soon as + S1 + V1 (現在式代替未來式), S2 + V2 (未來式/現在式)',
+          usage: '使用條件：描述緊接發生的反應或結果。適用作文情境：記敘文描寫突發事件反應，或說明科技/生理機制如何即時運作。',
+          nuance: '句型替換：Upon / On + V-ing, S + V（更精簡的介系詞片語替換）｜常見錯誤：在表示未來時間時，As soon as 子句誤用 will。',
+          derivedEn: 'As soon as the bell rings, students rush to the playground to relieve their academic stress.',
+          derivedZh: '下課鐘聲一響，學生們便衝向操場以紓解學業壓力。',
+          defaultTheme: '校園與學習'
+        },
+        {
+          id: 'pat-concession-inversion',
+          title: 'Adj. / Adv. + as + S + V, S + V（雖然……但是……讓步倒裝句）',
+          regex: /\b[A-Za-z]+\s+as\s+(?:it|he|she|they|we|this|that|[a-z]+)\s+(?:may|might|can|could|is|are|was|were)\b[^.?!]{0,50},\s*[^.?!]{5,100}[.?!]?/i,
+          chinese: '雖然……，但是……（將形容詞或副詞提前至句首的高分讓步倒裝）',
+          structure: '形容詞 / 副詞 + as (though) + 主詞 + 動詞, 主要子句',
+          usage: '使用條件：在議論文中展現客觀思辨，先承認某項缺點或困難，再轉折強調其價值。適用作文情境：正反並陳段落開頭。',
+          nuance: '句型替換：Although it may be + Adj., S + V｜常見錯誤：誤把 Although 拿來倒裝（只能用 as 或 though 做此倒裝，不可寫 Freezing although it is）。',
+          derivedEn: 'Challenging as preparing for the GSAT may seem, consistent daily practice leads to steady improvement.',
+          derivedZh: '儘管準備學測看起來充滿挑戰，每天持續的練習仍會帶來穩步的進步。',
+          defaultTheme: '個人成長與價值觀'
+        },
+        {
+          id: 'pat-widely-believed',
+          title: 'It is widely believed / acknowledged that ...（人們普遍認為……）',
+          regex: /\b(?:It\s+is\s+)?widely\s+(?:believed|acknowledged|recognized|accepted|known)\s+(?:that|to)\b[^.?!]{4,95}[.?!]?/i,
+          chinese: '人們普遍認為／公認……（客觀引出大眾共識或普遍觀點）',
+          structure: 'It is widely believed / acknowledged that + S + V（或 S + be widely believed to + V）',
+          usage: '使用條件：代替單調的 "Many people think that..."，提升作文開頭段的學術正式度。適用作文情境：任何社會現象或教育議題破題。',
+          nuance: '句型替換：There is a growing consensus that... / It is universally acknowledged that...｜常見錯誤：將 widely 誤拼為 widly。',
+          derivedEn: 'It is widely acknowledged that plastic pollution poses a severe threat to marine ecosystems worldwide.',
+          derivedZh: '人們普遍公認塑膠污染對全球海洋生態系統構成嚴重威脅。',
+          defaultTheme: '環境與永續'
+        },
+        {
+          id: 'pat-it-is-adj-that',
+          title: 'It is undeniable / crucial / essential that ...（無可否認／至關重要的是……）',
+          regex: /\bIt\s+is\s+(?:undeniable|crucial|essential|imperative|vital|evident|noteworthy)\s+(?:that|for|to)\b[^.?!]{4,95}[.?!]?/i,
+          chinese: '無可否認／至關重要／顯而易見的是……（虛主詞強調句）',
+          structure: 'It is + 強調形容詞 + that + S + (should) + V / for + sb. + to + V',
+          usage: '使用條件：用來強化核心論點或行動必要性。適用作文情境：第一段立場宣示或結論段總結。',
+          nuance: '句型替換：Undeniably, S + V / What matters most is that...｜常見錯誤：essential / imperative 後接 that 子句時，動詞常用原形（省略 should）。',
+          derivedEn: 'It is imperative that governments and citizens join hands to promote sustainable energy.',
+          derivedZh: '政府與公民攜手推廣永續能源是當務之急。',
+          defaultTheme: '環境與永續'
+        },
+        {
+          id: 'pat-not-only',
+          title: 'Not only + 助動詞 + S + V, but (also) ...（不僅……而且……倒裝句）',
+          regex: /\bNot\s+only\b[^.?!]{4,95}\bbut\b[^.?!]{4,95}[.?!]?/i,
+          chinese: '不僅……，而且……（否定副詞放句首引起部分倒裝，並列雙重優點或影響）',
+          structure: 'Not only + do/does/did/can/will + S + 原形V, but S + also + V',
+          usage: '使用條件：列舉某項做法的兩個正面效益或雙重危害。適用作文情境：第二段展開論點支持句。',
+          nuance: '句型替換：In addition to + V-ing, S + also + V｜常見錯誤：Not only 放句首卻忘記把助動詞移到主詞前面。',
+          derivedEn: 'Not only does regular reading broaden our horizons, but it also sharpens our analytical thinking.',
+          derivedZh: '規律閱讀不僅能拓展我們的視野，還能磨練我們的分析思考能力。',
+          defaultTheme: '校園與學習'
+        },
+        {
+          id: 'pat-while-concession',
+          title: 'While + S + V, S + V（雖然……然而……對比轉折句）',
+          regex: /\bWhile\s+[A-Za-z][^,]{6,85},\s*[^.?!]{6,95}[.?!]?/i,
+          chinese: '雖然……，然而……（於句首引導讓步對比，語氣比 Although 更具書面分析感）',
+          structure: 'While + S1 + V1 (次要或對立面), S2 + V2 (作者強調的核心面)',
+          usage: '使用條件：在單一句子內同時呈現正反兩面，展現批判思考。適用作文情境：討論科技、社群媒體或新制度的雙面影響。',
+          nuance: '句型替換：Whereas S1 + V1, S2 + V2 / Admittedly, ... However, ...｜常見錯誤：在逗號後面又多加一個 but（英文不可 While..., but...）。',
+          derivedEn: 'While generative AI saves considerable time in drafting, it cannot replace genuine human creativity.',
+          derivedZh: '雖然生成式 AI 在起草時節省了可觀的時間，但它無法取代真正的人類創造力。',
+          defaultTheme: '科技與AI'
+        },
+        {
+          id: 'pat-participle-result',
+          title: 'S + V ..., V-ing / leading to ...（分詞構句表附帶結果）',
+          regex: /,\s*(?:leading\s+to|resulting\s+in|causing|enabling|allowing|making|creating)\b[^.?!]{4,85}[.?!]?/i,
+          chinese: '……，進而導致／使得……（用現在分詞 V-ing 替代 and this causes，使句構更緊湊高級）',
+          structure: '主要子句 (S + V) + , + V-ing (主動結果分詞構句)',
+          usage: '使用條件：說明前半句事件直接引發的後續影響。適用作文情境：分析環境破壞、熬夜或社群焦慮的連鎖效應。',
+          nuance: '句型替換：..., which in turn leads to / results in...｜常見錯誤：誤用原形動詞或過去分詞（主動造成結果必須用 V-ing）。',
+          derivedEn: 'Many teenagers stay up late scrolling through social media, leading to chronic fatigue and poor focus in class.',
+          derivedZh: '許多青少年熬夜滑社群媒體，導致長期疲勞以及課堂專注力低落。',
+          defaultTheme: '健康與運動'
+        },
+        {
+          id: 'pat-those-who',
+          title: 'Those who + V ...（凡是……的人）',
+          regex: /\bThose\s+who\b[^.?!]{6,95}[.?!]?/i,
+          chinese: '凡是……的人（取代單調的 "People who..."，使議論文主詞更精練）',
+          structure: 'Those who + 複數動詞 (關係子句) + 複數主要動詞',
+          usage: '使用條件：泛指具備某種特質或行為的族群。適用作文情境：論述成功人士特質、自律學生或環保實踐者。',
+          nuance: '句型替換：Individuals who... / Anyone who + 單數動詞｜常見錯誤：Those 為複數，後方關係子句與主要子句動詞皆須用複數形。',
+          derivedEn: 'Those who embrace lifelong learning are better equipped to adapt to a rapidly changing job market.',
+          derivedZh: '凡是擁抱終身學習的人，都更能適應快速變化的職場。',
+          defaultTheme: '個人成長與價值觀'
+        },
+        {
+          id: 'pat-causal-adverb',
+          title: 'Consequently / Therefore, S + V（因此／結果……因果轉承詞）',
+          regex: /\b(?:Consequently|Therefore|As\s+a\s+result|Hence|Thus),\s*[^.?!]{6,95}[.?!]?/i,
+          chinese: '因此、結果……（銜接前句原因，引出邏輯推論結果）',
+          structure: '句子 A (原因)。Consequently / Therefore, + 句子 B (結果)。',
+          usage: '使用條件：置於句首並加逗號，強化段落內部句子之間的邏輯連貫性 (Coherence)。適用作文情境：所有推論段落。',
+          nuance: '句型替換：As a consequence, ... / For this reason, ...｜常見錯誤：直接用逗號連接兩句（如 ..., therefore, ... 屬於逗號拼接文法錯誤，應改為句點或分號）。',
+          derivedEn: 'Extreme weather events have become increasingly frequent. Consequently, nations must accelerate their transition to clean energy.',
+          derivedZh: '極端氣候事件變得日益頻繁。因此，各國必須加速轉型至潔淨能源。',
+          defaultTheme: '環境與永續'
+        }
+      ],
+
+      // 軌道一：學測高頻進階詞彙與搭配詞庫
+      lexicalRules: [
+        {
+          id: 'lex-plunge-into',
+          category: 'collocation',
+          term: 'plunge into + N / V-ing',
+          pos: 'v. phr. 動詞片語',
+          regex: /\bplung(?:e|es|ed|ing)\s+into\b/i,
+          chinese: '跳入（水中）；驟然投入、陷入（某種狀態或活動）',
+          collocations: 'plunge into an icy lake（跳入冰湖）、plunge into despair（陷入絕望）、plunge into intense study（投入緊鑼密鼓的讀書）',
+          nuance: '同義詞差異：dive into（潛入／深入鑽研）、immerse oneself in（沉浸於）；plunge 強調動作迅速或程度劇烈。',
+          usage: '適用情境：描寫突如其來的環境轉變、情緒低谷，或全心投入某項挑戰。',
+          exampleEn: 'Without proper guidance, young users can easily plunge into the trap of online addiction.',
+          exampleZh: '若缺乏適當引導，年輕使用者很容易陷入網路成癮的陷阱。',
+          defaultTheme: '科技與AI'
+        },
+        {
+          id: 'lex-redirect',
+          category: 'collocation',
+          term: 'redirect A to B',
+          pos: 'v. phr. 動詞搭配',
+          regex: /\bredirect(?:s|ed|ing)?\b[^.?!]{1,45}\bto\b/i,
+          chinese: '將 A 重新導向 B；轉移（注意力、資源、血液）至……',
+          collocations: 'redirect blood to major organs（將血液重新導向重要器官）、redirect attention to...（將注意力轉移到……）、redirect resources to...（重新分配資源至……）',
+          nuance: '字根解析：re- (重新) + direct (引導)。比 "change direction to" 更精準精練。',
+          usage: '適用情境：時間管理（將滑手機時間轉移到閱讀）、政府預算分配或生理機制說明。',
+          exampleEn: 'Students should redirect their focus from short-term grades to long-term intellectual curiosity.',
+          exampleZh: '學生應該將專注力從短期分數轉移到長期的求知慾上。',
+          defaultTheme: '校園與學習'
+        },
+        {
+          id: 'lex-curb',
+          category: 'vocab',
+          term: 'curb + O',
+          pos: 'vt. 及物動詞',
+          regex: /\bcurb(?:s|ed|ing)?\b/i,
+          chinese: '遏止、抑制、控制（不良趨勢、腫痛或過度行為）',
+          collocations: 'curb swelling and pain（抑制腫痛）、curb carbon emissions（遏止碳排放）、curb inflation（抑制通膨）',
+          nuance: '語氣差異：比 stop 更具正式書面語色彩；alleviate 側重「減輕痛苦」，curb 側重「制止擴散」。',
+          usage: '適用情境：環保議題、健康管理、校園手機規範等提出解決對策的段落。',
+          exampleEn: 'Bringing reusable bottles is an effective way to curb plastic waste on campus.',
+          exampleZh: '自備環保杯是遏止校園塑膠垃圾的有效方法。',
+          defaultTheme: '環境與永續'
+        },
+        {
+          id: 'lex-demanding',
+          category: 'vocab',
+          term: 'demanding (a demanding workout / task)',
+          pos: 'adj. 形容詞',
+          regex: /\bdemanding\b/i,
+          chinese: '要求極高的、吃力的、耗費心力的',
+          collocations: 'a demanding workout（高強度訓練）、a physically demanding job（耗費體力的工作）、a demanding schedule（緊湊吃力的行程）',
+          nuance: '語氣差異：取代單調的 "very hard" 或 "difficult"，強調需要付出高度精力與毅力。',
+          usage: '適用情境：描寫高三課業壓力、社團成發準備或體能訓練。',
+          exampleEn: 'Despite a demanding academic schedule, she manages to spare thirty minutes every day for jogging.',
+          exampleZh: '儘管課業行程緊湊吃力，她每天仍設法抽出三十分鐘慢跑。',
+          defaultTheme: '健康與運動'
+        },
+        {
+          id: 'lex-vigorous',
+          category: 'vocab',
+          term: 'vigorous (vigorous exercise / efforts)',
+          pos: 'adj. 形容詞',
+          regex: /\bvigorous(?:ly)?\b/i,
+          chinese: '劇烈的、精力充沛的、強而有力的',
+          collocations: 'vigorous exercise（劇烈運動）、vigorous efforts（積極有力的努力）、vigorous debate（熱烈辯論）',
+          nuance: '語氣差異：比 strong 或 hard 更具能量感與動態感，常用於健康與社會議題。',
+          usage: '適用情境：健康運動主題或形容積極推動改革。',
+          exampleEn: 'Engaging in vigorous exercise releases endorphins that effectively elevate mood and reduce anxiety.',
+          exampleZh: '從事劇烈運動會釋放腦內啡，有效提振情緒並減輕焦慮。',
+          defaultTheme: '健康與運動'
+        },
+        {
+          id: 'lex-speed-up-recovery',
+          category: 'collocation',
+          term: 'speed up the recovery process',
+          pos: 'v. phr. 動詞搭配',
+          regex: /\bspeed(?:s|ing)?\s+up\b|\brecovery\s+process\b/i,
+          chinese: '加速復原過程；加快……的速度',
+          collocations: 'speed up the recovery process（加速復原過程）、accelerate economic growth（加速經濟成長）',
+          nuance: '同義替換：accelerate / expedite（更正式的單字動詞）。',
+          usage: '適用情境：傷病復原、災後重建、環境生態恢復或學習效率提升。',
+          exampleEn: 'Adequate sleep and balanced nutrition are essential to speed up the body’s recovery process.',
+          exampleZh: '充足的睡眠與均衡的營養對於加速身體復原過程至關重要。',
+          defaultTheme: '健康與運動'
+        },
+        {
+          id: 'lex-reap-rewards',
+          category: 'collocation',
+          term: 'reap the rewards / benefits of ...',
+          pos: 'v. phr. 動詞搭配',
+          regex: /\breap\s+the\s+(?:rewards|benefits|fruits)\s+of\b/i,
+          chinese: '收穫……的回報／好處／成果',
+          collocations: 'reap the rewards of hard work（收穫努力的回報）、reap the benefits of low-temperature therapy（獲得低溫療法的好處）',
+          nuance: '語氣差異：reap 原意為「收割農作物」，比喻經過耕耘後獲得豐碩成果，極具文采。',
+          usage: '適用情境：結論段總結長期堅持、環保投資或自律學習帶來的正面回報。',
+          exampleEn: 'Students who cultivate good time-management habits early will eventually reap the rewards during exam season.',
+          exampleZh: '及早培養良好時間管理習慣的學生，最終將在考季收穫豐碩回報。',
+          defaultTheme: '個人成長與價值觀'
+        },
+        {
+          id: 'lex-build-up',
+          category: 'collocation',
+          term: 'build up (lactic acid / stress / confidence)',
+          pos: 'v. phr. 動詞片語',
+          regex: /\bbuild(?:s|ing)?\s+up\b|\bbuilt\s+up\b/i,
+          chinese: '（壓力、疲勞、物質）逐漸累積；（信心、關係）逐步建立',
+          collocations: 'build up in muscle tissue（在肌肉組織中累積）、build up confidence（建立自信）、build up stress（累積壓力）',
+          nuance: '雙向用法：可接負面累積（stress / waste），也可接正面培養（trust / resilience）。',
+          usage: '適用情境：描寫壓力累積導致身心崩潰，或逐步累積實力。',
+          exampleEn: 'When academic pressure builds up without a healthy outlet, students are prone to burnout.',
+          exampleZh: '當學業壓力在沒有健康宣洩管道的情況下逐漸累積時，學生很容易過度倦怠。',
+          defaultTheme: '健康與運動'
+        },
+        {
+          id: 'lex-trigger',
+          category: 'vocab',
+          term: 'trigger (v.)',
+          pos: 'vt. 及物動詞',
+          regex: /\btrigger(?:s|ed|ing)?\b/i,
+          chinese: '引發、觸發（連鎖反應、情緒或社會現象）',
+          collocations: 'trigger a shock response（引發休克反應）、trigger heated discussion（引發熱烈討論）、trigger anxiety（觸發焦慮）',
+          nuance: '語氣差異：比 cause 更強調「像扣動扳機一樣瞬間引發一連串反應」。',
+          usage: '適用情境：分析某事件如何引爆輿論、情緒或環境連鎖效應。',
+          exampleEn: 'Idealized photos on social media frequently trigger feelings of inadequacy among teenagers.',
+          exampleZh: '社群媒體上過度美化的照片經常在青少年之間觸發自卑感。',
+          defaultTheme: '社會與文化'
+        },
+        {
+          id: 'lex-exposure',
+          category: 'vocab',
+          term: 'exposure to + N / V-ing',
+          pos: 'n. 名詞搭配',
+          regex: /\bexposure\b/i,
+          chinese: '接觸、暴露於（環境、文化、資訊或風險之中）',
+          collocations: 'exposure to extreme cold（暴露於極寒中）、exposure to diverse cultures（接觸多元文化）、prolonged exposure to screens（長時間接觸螢幕）',
+          nuance: '常見錯誤：後面必須搭配介系詞 to（名詞），不可接原形動詞。',
+          usage: '適用情境：跨文化學習、3C 螢幕時間或環境污染議題。',
+          exampleEn: 'Early exposure to English literature fosters both vocabulary growth and cultural empathy.',
+          exampleZh: '及早接觸英文文學能同時培養字彙成長與文化同理心。',
+          defaultTheme: '社會與文化'
+        },
+        {
+          id: 'lex-exert-influence',
+          category: 'collocation',
+          term: 'exert a profound influence / impact on ...',
+          pos: 'v. phr. 動詞搭配',
+          regex: /\b(?:exert|have)\s+(?:a\s+)?(?:profound|significant|lasting|adverse)\s+(?:influence|impact|effect)\s+on\b/i,
+          chinese: '對……產生深遠／重大／負面的影響',
+          collocations: 'exert a profound influence on（產生深遠影響）、have an adverse impact on（產生不利影響）',
+          nuance: '語氣差異：使用 exert 取代平淡的 have，並搭配精準程度形容詞（profound / adverse）。',
+          usage: '適用情境：任何探討科技、家庭、同儕或政策影響力的段落。',
+          exampleEn: 'Peer pressure exerts a profound influence on teenagers’ daily choices and self-identity.',
+          exampleZh: '同儕壓力對青少年的日常選擇與自我認同產生深遠的影響。',
+          defaultTheme: '社會與文化'
+        },
+        {
+          id: 'lex-strike-balance',
+          category: 'collocation',
+          term: 'strike a balance between A and B',
+          pos: 'v. phr. 動詞搭配',
+          regex: /\b(?:strike|maintain|achieve)\s+a\s+(?:healthy\s+|delicate\s+)?balance\s+between\b/i,
+          chinese: '在 A 與 B 之間取得平衡',
+          collocations: 'strike a balance between studies and leisure（在課業與休閒間取得平衡）',
+          nuance: '常見錯誤：中式英文常誤寫為 "make a balance"，英文道地動詞為 strike / maintain / achieve。',
+          usage: '適用情境：雙面議題結論段提出折衷解方。',
+          exampleEn: 'High school students must learn to strike a balance between academic excellence and mental well-being.',
+          exampleZh: '高中生必須學會在學業卓越與心理健康之間取得平衡。',
+          defaultTheme: '個人成長與價值觀'
+        },
+        {
+          id: 'lex-indispensable',
+          category: 'vocab',
+          term: 'indispensable (to / for)',
+          pos: 'adj. 形容詞',
+          regex: /\bindispensable\b/i,
+          chinese: '不可或缺的、極其重要的',
+          collocations: 'an indispensable part of modern life（現代生活不可或缺的一部分）、indispensable to success（對成功不可或缺）',
+          nuance: '語氣差異：用來升級 "very important"，強調缺少它就無法運作。',
+          usage: '適用情境：論述核心能力（如溝通力、批判思考）或關鍵資源的重要性。',
+          exampleEn: 'Effective communication has become an indispensable skill in today’s interconnected world.',
+          exampleZh: '在當今緊密相連的世界中，有效溝通已成為不可或缺的能力。',
+          defaultTheme: '科技與AI'
+        }
+      ],
+
+      /**
+       * 執行軌道一：離線學測高頻句型與搭配詞深度分析
+       * 先進行考卷亂碼過濾與品質守門，絕不輸出任何碎片或亂碼！
+       */
+      analyzeOffline(rawText) {
+        const { cleanedText, blankCount } = ExamSanitizer.sanitize(rawText);
+        if (!cleanedText || cleanedText.length < 15) {
+          return { patterns: [], lexicals: [], blankCount, error: '有效英文內容過短，請先貼上或辨識完整英文段落。' };
+        }
+
+        // 將文章依句點、問號、驚嘆號切分為完整句子，並過濾掉不合格碎片
+        const rawSentences = cleanedText
+          .match(/[^.!?]+[.!?]+|[^.!?]+$/g)
+          ?.map(s => s.trim())
+          .filter(s => ExamSanitizer.isValidEnglishSegment(s)) || [];
+
+        const fullValidText = rawSentences.join(' ');
+        const matchedPatterns = [];
+        const matchedLexicals = [];
+
+        // 1. 偵測實用句型
+        for (const rule of this.patternRules) {
+          let matchedSentence = '';
+          for (const sent of rawSentences) {
+            if (rule.regex.test(sent)) {
+              matchedSentence = sent;
+              break;
+            }
+          }
+          if (!matchedSentence && rule.regex.test(fullValidText)) {
+            const m = fullValidText.match(rule.regex);
+            if (m && ExamSanitizer.isValidEnglishSegment(m[0])) {
+              matchedSentence = m[0].trim();
+            }
+          }
+
+          if (matchedSentence && ExamSanitizer.isValidEnglishSegment(matchedSentence)) {
+            matchedPatterns.push({
+              ruleId: rule.id,
+              category: 'pattern',
+              title: rule.title,
+              originalSentence: matchedSentence,
+              chinese: rule.chinese,
+              structure: rule.structure,
+              usage: rule.usage,
+              nuance: rule.nuance,
+              derivedEn: rule.derivedEn,
+              derivedZh: rule.derivedZh,
+              theme: rule.defaultTheme
+            });
+          }
+        }
+
+        // 2. 偵測進階詞彙與搭配詞
+        for (const lex of this.lexicalRules) {
+          let sourceSentence = '';
+          for (const sent of rawSentences) {
+            if (lex.regex.test(sent)) {
+              sourceSentence = sent;
+              break;
+            }
+          }
+          if (sourceSentence && ExamSanitizer.isValidEnglishSegment(sourceSentence)) {
+            matchedLexicals.push({
+              ruleId: lex.id,
+              category: lex.category,
+              term: lex.term,
+              pos: lex.pos,
+              originalSentence: sourceSentence,
+              chinese: lex.chinese,
+              collocations: lex.collocations,
+              nuance: lex.nuance,
+              usage: lex.usage,
+              exampleEn: lex.exampleEn,
+              exampleZh: lex.exampleZh,
+              theme: lex.defaultTheme
+            });
+          }
+        }
+
+        return {
+          patterns: matchedPatterns,
+          lexicals: matchedLexicals,
+          blankCount,
+          validSentenceCount: rawSentences.length,
+          error: null
+        };
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 5. 軌道二：瀏覽器本機小型語言模型管理器 (@huggingface/transformers v3)
+     * ============================================================================
+     */
+    const LocalModelEngine = {
+      status: 'idle', // 'idle' | 'loading' | 'ready' | 'error'
+      selectedModel: 'Xenova/SmolLM2-360M-Instruct',
+      progressPercent: 0,
+      statusMessage: '尚未下載本機模型（目前零記憶體佔用，可隨時使用軌道一離線深度分析）',
+      generator: null,
+
+      availableModels: [
+        {
+          id: 'Xenova/SmolLM2-360M-Instruct',
+          label: 'SmolLM2-360M-Instruct (輕量首選)',
+          size: '約 260 MB (Q4 量化)',
+          license: 'Apache 2.0 開源授權'
+        },
+        {
+          id: 'Xenova/Qwen2.5-0.5B-Instruct',
+          label: 'Qwen2.5-0.5B-Instruct (雙語理解較強)',
+          size: '約 390 MB (Q4 量化)',
+          license: 'Apache 2.0 開源授權'
+        }
+      ],
+
+      getHardwareInfo() {
+        const hasWebGPU = !!navigator.gpu;
+        const ram = navigator.deviceMemory ? `${navigator.deviceMemory} GB` : 'iOS Safari 隱私保護未公開';
+        return { hasWebGPU, ram };
+      },
+
+      updateHeaderBadge() {
+        const badge = document.getElementById('badge-ai-status');
+        if (!badge) return;
+        if (this.status === 'ready') {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>本機模型就緒`;
+          badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else if (this.status === 'loading') {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>下載模型 ${this.progressPercent}%`;
+          badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200';
+        } else if (this.status === 'error') {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>記憶體受限`;
+          badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200';
+        } else {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>離線規則就緒`;
+          badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200';
+        }
+      },
+
+      async loadModel(onProgressRender) {
+        if (this.status === 'loading') return;
+        this.status = 'loading';
+        this.progressPercent = 2;
+        this.statusMessage = '正在動態載入 @huggingface/transformers v3 引擎...';
+        this.updateHeaderBadge();
+        if (onProgressRender) onProgressRender();
+
+        try {
+          const mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2');
+          const { pipeline, env } = mod;
+          env.allowLocalModels = false;
+          env.useBrowserCache = true;
+
+          const hw = this.getHardwareInfo();
+          const backend = hw.hasWebGPU ? 'webgpu' : 'wasm';
+          this.statusMessage = `偵測到 ${backend.toUpperCase()} 後端，正在下載模型權重...`;
+          if (onProgressRender) onProgressRender();
+
+          this.generator = await pipeline('text-generation', this.selectedModel, {
+            dtype: 'q4',
+            device: backend,
+            progress_callback: (p) => {
+              if (p.status === 'progress' && typeof p.progress === 'number') {
+                this.progressPercent = Math.max(5, Math.round(p.progress));
+                this.statusMessage = `下載模型中 (${this.progressPercent}%)：${p.file || ''}`;
+                this.updateHeaderBadge();
+                if (onProgressRender) onProgressRender();
+              } else if (p.status === 'ready') {
+                this.progressPercent = 100;
+                this.statusMessage = '模型權重快取與初始化完成！';
+              }
+            }
+          });
+
+          this.status = 'ready';
+          this.progressPercent = 100;
+          this.statusMessage = `已載入 ${this.selectedModel.split('/')[1]} (${backend.toUpperCase()})`;
+          this.updateHeaderBadge();
+          if (onProgressRender) onProgressRender();
+          showToast('本機小型語言模型已就緒！', 'success');
+        } catch (err) {
+          console.error('LocalModelEngine load error:', err);
+          this.status = 'error';
+          this.generator = null;
+          this.statusMessage = `載入失敗：${err?.message || '瀏覽器分頁記憶體不足或網路中斷'}。iPhone Safari 若超出 RAM 上限會強制釋放分頁，請改用「軌道一：離線深度分析引擎」或「複製專業學測分析 Prompt」。`;
+          this.updateHeaderBadge();
+          if (onProgressRender) onProgressRender();
+        }
+      },
+
+      async unloadModel(onRender) {
+        try {
+          if (this.generator && typeof this.generator.dispose === 'function') {
+            await this.generator.dispose();
+          }
+        } catch (e) {}
+        this.generator = null;
+        this.status = 'idle';
+        this.progressPercent = 0;
+        this.statusMessage = '已卸載模型並釋放瀏覽器記憶體';
+        this.updateHeaderBadge();
+        if (onRender) onRender();
+        showToast('已釋放本機 AI 記憶體', 'info');
+      },
+
+      async generateText(systemPrompt, userPrompt) {
+        if (this.status !== 'ready' || !this.generator) {
+          throw new Error('本機模型尚未載入');
+        }
+        const messages = [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ];
+        const res = await this.generator(messages, {
+          max_new_tokens: 260,
+          temperature: 0.35,
+          do_sample: true
+        });
+        const gen = res?.[0]?.generated_text;
+        if (Array.isArray(gen)) {
+          return gen[gen.length - 1]?.content || '';
+        }
+        return String(gen || '');
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 6. 全域應用程式狀態 (AppState)
+     * ============================================================================
+     */
+    const AppState = {
+      activeTab: 'home', // 'home' | 'import' | 'library' | 'practice' | 'records'
+      materials: [],
+      practiceLogs: [],
+      mistakes: [],
+
+      // 匯入分析分頁狀態
+      importState: {
+        sourceBook: '',
+        chapter: '',
+        pageNumber: '',
+        rawText: '',
+        blankCount: 0,
+        ocrProgress: 0,
+        ocrStatusText: '',
+        ocrStatusType: 'info', // 'info' | 'warn' | 'error' | 'success'
+        pdfPageRange: '1',
+        analysisResult: null, // { patterns, lexicals, blankCount, validSentenceCount }
+        cardThemes: {}, // 記錄每張分析卡片使用者選擇的學測主題
+        localAiOutput: '',
+        localAiRunning: false
+      },
+
+      // 素材庫分頁狀態
+      libraryState: {
+        searchQuery: '',
+        filterCategory: 'all', // 'all' | 'pattern' | 'vocab' | 'collocation' | 'rhetoric'
+        filterTheme: 'all',
+        filterMastery: 'all', // 'all' | 'unlearned' | 'learning' | 'mastered'
+        expandedIds: {}
+      },
+
+      // 練習區分頁狀態
+      practiceState: {
+        mode: '中翻英', // '中翻英' | '句型改寫' | '詞彙搭配填空' | '指定主題造句' | '學測作文議題論述' | '綜合素材段落寫作'
+        question: null,
+        userAnswer: '',
+        hintRevealed: false,
+        submitted: false,
+        checkedChecklist: {}
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 7. 通用工具函式 (HTML 跳脫、Toast、Modal、Clipboard、導航切換)
+     * ============================================================================
+     */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function formatDateTime(ts) {
+      if (!ts) return '尚未紀錄';
+      const d = new Date(ts);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}/${m}/${day} ${hh}:${mm}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const bgMap = {
+        success: 'bg-emerald-700 text-white',
+        error: 'bg-rose-700 text-white',
+        warn: 'bg-amber-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `${bgMap[type] || bgMap.info} px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-lg max-w-sm text-center transition-opacity duration-300`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    // 遵照規範使用 document.execCommand('copy') 確保 Safari / iFrame 相容
+    function copyToClipboard(text, successMsg = '已複製到剪貼簿') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) showToast(successMsg, 'success');
+        else showToast('複製失敗，請手動選取文字複製', 'warn');
+      } catch (e) {
+        showToast('複製失敗，請手動選取文字複製', 'warn');
+      }
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      if (!root) return;
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+      root.innerHTML = '';
+    }
+
+    function openConfirmModal({ title, message, confirmLabel = '確認', danger = false, onConfirm }) {
+      const root = document.getElementById('modal-root');
+      if (!root) return;
+      root.innerHTML = `
+        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl border border-slate-200">
+          <h3 class="text-base font-bold text-slate-900 mb-2">${escapeHtml(title)}</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">${escapeHtml(message)}</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="m-cancel" class="touch-btn rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold active:bg-slate-100">取消</button>
+            <button type="button" id="m-ok" class="touch-btn rounded-xl ${danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-700 hover:bg-blue-800'} text-white text-sm font-semibold">${escapeHtml(confirmLabel)}</button>
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('m-ok').onclick = async () => {
+        closeModal();
+        if (onConfirm) await onConfirm();
+      };
+    }
+
+    async function refreshStateFromDB() {
+      const [mats, logs, mks] = await Promise.all([
+        DB.getAll('materials'),
+        DB.getAll('practiceLogs'),
+        DB.getAll('mistakes')
+      ]);
+      AppState.materials = mats.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      AppState.practiceLogs = logs.sort((a, b) => (b.practicedAt || 0) - (a.practicedAt || 0));
+      AppState.mistakes = mks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function switchTab(tabId) {
+      AppState.activeTab = tabId;
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-tab-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1 text-blue-700 bg-blue-50/80 font-semibold transition'
+          : 'nav-tab-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1 text-slate-500 hover:text-slate-900 font-medium transition';
+      });
+      hideSelectionToolbar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    /**
+     * ============================================================================
+     * 8. 分頁 1：首頁與學習儀表板 (Home Dashboard)
+     * ============================================================================
+     */
+    function renderHomeTab() {
+      const mats = AppState.materials;
+      const total = mats.length;
+      const countPattern = mats.filter(m => m.category === 'pattern').length;
+      const countVocab = mats.filter(m => m.category === 'vocab').length;
+      const countColloc = mats.filter(m => m.category === 'collocation').length;
+      const countRhetoric = mats.filter(m => m.category === 'rhetoric').length;
+
+      const countUnlearned = mats.filter(m => m.mastery === 'unlearned').length;
+      const countLearning = mats.filter(m => m.mastery === 'learning').length;
+      const countMastered = mats.filter(m => m.mastery === 'mastered').length;
+
+      const pctUnlearned = total ? Math.round((countUnlearned / total) * 100) : 0;
+      const pctLearning = total ? Math.round((countLearning / total) * 100) : 0;
+      const pctMastered = total ? Math.max(0, 100 - pctUnlearned - pctLearning) : 0;
+
+      const reviewCandidates = mats
+        .filter(m => m.mastery !== 'mastered')
+        .sort((a, b) => (a.mastery === 'unlearned' ? -1 : 1));
+
+      return `
+        <div class="space-y-4">
+          <!-- 1. 四大素材統計卡片 -->
+          <section class="lab-card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">學測英文作文學習儀表板</h2>
+                <p class="text-xs text-slate-500">累積可用句型與搭配詞，透過自主輸出轉化為考場實力</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold border border-blue-100">
+                共 ${total} 則
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="rounded-xl bg-blue-50/70 border border-blue-100 p-3">
+                <div class="text-[11px] font-medium text-blue-800">實用句型</div>
+                <div class="text-2xl font-bold text-blue-700 mt-0.5">${countPattern}</div>
+              </div>
+              <div class="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3">
+                <div class="text-[11px] font-medium text-indigo-800">進階詞彙</div>
+                <div class="text-2xl font-bold text-indigo-700 mt-0.5">${countVocab}</div>
+              </div>
+              <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-3">
+                <div class="text-[11px] font-medium text-emerald-800">搭配詞</div>
+                <div class="text-2xl font-bold text-emerald-700 mt-0.5">${countColloc}</div>
+              </div>
+              <div class="rounded-xl bg-purple-50/70 border border-purple-100 p-3">
+                <div class="text-[11px] font-medium text-purple-800">論述技巧</div>
+                <div class="text-2xl font-bold text-purple-700 mt-0.5">${countRhetoric}</div>
+              </div>
+            </div>
+
+            <!-- 精熟度三色分佈條 -->
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-slate-800">精熟度分佈</span>
+                <span class="text-slate-500">已掌握 ${countMastered} / ${total}</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                <div style="width: ${pctMastered}%" class="bg-emerald-500 transition-all" title="已掌握"></div>
+                <div style="width: ${pctLearning}%" class="bg-blue-500 transition-all" title="正在學習"></div>
+                <div style="width: ${pctUnlearned}%" class="bg-amber-400 transition-all" title="尚未學會"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-600 mt-2">
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>尚未學會 (${countUnlearned})</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500"></span>正在學習 (${countLearning})</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>已掌握 (${countMastered})</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. 一鍵快速入口按鈕 -->
+          <section class="grid grid-cols-3 gap-2.5">
+            <button type="button" onclick="switchTab('import')" class="touch-btn lab-card p-3 flex flex-col items-center justify-center text-center border-blue-200 bg-blue-50/50 active:scale-[0.98] transition">
+              <span class="w-9 h-9 rounded-full bg-blue-700 text-white flex items-center justify-center mb-1.5 shadow-xs">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/></svg>
+              </span>
+              <span class="text-xs font-bold text-slate-900">題本分析</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">OCR 洗淨與解析</span>
+            </button>
+
+            <button type="button" onclick="switchTab('library')" class="touch-btn lab-card p-3 flex flex-col items-center justify-center text-center active:scale-[0.98] transition">
+              <span class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center mb-1.5 shadow-xs">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+              </span>
+              <span class="text-xs font-bold text-slate-900">個人素材庫</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">搜尋與分類管理</span>
+            </button>
+
+            <button type="button" onclick="switchTab('practice')" class="touch-btn lab-card p-3 flex flex-col items-center justify-center text-center active:scale-[0.98] transition">
+              <span class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center mb-1.5 shadow-xs">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/></svg>
+              </span>
+              <span class="text-xs font-bold text-slate-900">英文練習區</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">6種寫作實戰模式</span>
+            </button>
+          </section>
+
+          <!-- 3. 待複習素材提醒 -->
+          <section class="lab-card p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm font-bold text-slate-900">待複習素材提醒 (${reviewCandidates.length})</h3>
+              <span class="text-[11px] text-slate-500">累計練習 ${AppState.practiceLogs.length} 次</span>
+            </div>
+
+            ${reviewCandidates.length === 0 ? `
+              <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500">
+                所有素材皆已掌握！前往「題本分析」繼續收集新的學測高分句型吧。
+              </div>
+            ` : `
+              <div class="space-y-2">
+                ${reviewCandidates.slice(0, 4).map(item => `
+                  <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 mb-1">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${MASTERY_MAP[item.mastery]?.badge}">
+                          ${MASTERY_MAP[item.mastery]?.label}
+                        </span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">
+                          ${CATEGORY_MAP[item.category]?.label}
+                        </span>
+                      </div>
+                      <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(item.english)}</div>
+                      <div class="text-[11px] text-slate-500 truncate">${escapeHtml(item.chinese)}</div>
+                    </div>
+                    <button type="button" onclick="launchPracticeForMaterial('${escapeHtml(item.id)}')" class="touch-btn px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold shrink-0 active:bg-blue-100">
+                      練習 →
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- 4. 本機模型相容性與 iOS Safari 記憶體 / PWA 限制誠實說明 -->
+          <section class="lab-card p-4 bg-slate-50/80 space-y-2 text-xs text-slate-600 leading-relaxed">
+            <h3 class="text-sm font-bold text-slate-900">iPhone Safari 相容性與系統架構說明</h3>
+            <p>• <strong>雙軌零費用分析</strong>：軌道一「離線學測句型與搭配詞深度引擎」完全不佔用額外 RAM，在所有 iPhone 機型皆可秒速分析；軌道二「本機小型語言模型 (Transformers.js)」採按需下載，僅建議在記憶體充足時啟用。</p>
+            <p>• <strong>iOS Safari 記憶體與 PWA 限制</strong>：Apple 限制單一 Safari 分頁記憶體上限約 1.5GB–2.5GB，過大模型可能觸發頁面重新載入；且 iOS PWA 無法在背景持續執行 AI 推論，建議透過 Safari 分享選單「加入主畫面」並定期於「紀錄備份」匯出 JSON 檔案。</p>
+          </section>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 9. 分頁 2：題本匯入、考卷 OCR 洗淨與雙軌深度分析 (Import & Analyzer)
+     * ============================================================================
+     */
+    function renderImportTab() {
+      const st = AppState.importState;
+      const hw = LocalModelEngine.getHardwareInfo();
+
+      return `
+        <div class="space-y-4">
+          <!-- 步驟 1：題本出處資訊 -->
+          <section class="lab-card p-4">
+            <h2 class="text-base font-bold text-slate-900 mb-1">1. 題本出處紀錄</h2>
+            <p class="text-xs text-slate-500 mb-3">自動帶入所有擷取的句型與搭配詞，方便考前對照原題。</p>
+            <div class="space-y-2.5">
+              <input type="text" value="${escapeHtml(st.sourceBook)}" oninput="AppState.importState.sourceBook = this.value" placeholder="題本名稱（例如：113學測模擬考第2回、妙妙卷）" class="w-full touch-btn px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-blue-600" />
+              <div class="grid grid-cols-2 gap-2.5">
+                <input type="text" value="${escapeHtml(st.chapter)}" oninput="AppState.importState.chapter = this.value" placeholder="章節（例如：克漏字 / Unit 16）" class="w-full touch-btn px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-blue-600" />
+                <input type="text" value="${escapeHtml(st.pageNumber)}" oninput="AppState.importState.pageNumber = this.value" placeholder="頁碼（例如：P.48）" class="w-full touch-btn px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-blue-600" />
+              </div>
+            </div>
+          </section>
+
+          <!-- 步驟 2：4 種題本匯入方式 (相機 / 圖庫 / PDF / 貼上) -->
+          <section class="lab-card p-4 space-y-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">2. 匯入考卷或範文</h2>
+              <p class="text-xs text-slate-500 mt-0.5">支援圖片高對比去噪 OCR（自動濾除淡鉛筆筆跡）與文字型 PDF 擷取。</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <!-- iPhone 相機直接拍攝 -->
+              <label class="touch-btn rounded-xl bg-blue-700 text-white text-xs font-bold p-2.5 flex flex-col items-center justify-center text-center cursor-pointer active:bg-blue-800 shadow-xs">
+                <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
+                <span>相機拍攝考卷</span>
+                <input type="file" accept="image/*" capture="environment" onchange="processImageOCR(this)" class="hidden" />
+              </label>
+
+              <!-- 照片圖庫選圖 -->
+              <label class="touch-btn rounded-xl bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold p-2.5 flex flex-col items-center justify-center text-center cursor-pointer active:bg-blue-100">
+                <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+                <span>照片圖庫選圖</span>
+                <input type="file" accept="image/*" onchange="processImageOCR(this)" class="hidden" />
+              </label>
+
+              <!-- PDF 檔案上傳 -->
+              <label class="touch-btn rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold p-2.5 flex flex-col items-center justify-center text-center cursor-pointer active:bg-indigo-100">
+                <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                <span>上傳 PDF 檔</span>
+                <input type="file" accept="application/pdf" onchange="processPdfFile(this)" class="hidden" />
+              </label>
+            </div>
+
+            <!-- PDF 頁碼指定列 -->
+            <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80 text-xs">
+              <span class="text-slate-600 font-medium shrink-0">PDF 擷取頁碼：</span>
+              <input type="text" value="${escapeHtml(st.pdfPageRange)}" oninput="AppState.importState.pdfPageRange = this.value" placeholder="例如：1 或 1,2" class="w-28 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 text-center" />
+              <span class="text-[11px] text-slate-400 truncate">掃描版 PDF 請改截圖 OCR</span>
+            </div>
+
+            <!-- OCR / PDF 進度條與狀態提示 -->
+            ${st.ocrStatusText ? `
+              <div class="p-3 rounded-xl text-xs leading-relaxed border ${
+                st.ocrStatusType === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' :
+                st.ocrStatusType === 'warn' ? 'bg-amber-50 border-amber-200 text-amber-900' :
+                st.ocrStatusType === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
+                'bg-blue-50 border-blue-200 text-blue-800'
+              }">
+                <div class="font-semibold">${escapeHtml(st.ocrStatusText)}</div>
+                ${st.ocrProgress > 0 && st.ocrProgress < 100 ? `
+                  <div class="w-full h-1.5 bg-white rounded-full overflow-hidden mt-2">
+                    <div class="h-full bg-blue-600 transition-all" style="width: ${st.ocrProgress}%"></div>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <!-- 文本校對與克漏字補全區 -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold text-slate-800">文本校對區（可修正 OCR 錯字或反白選取句子）</label>
+                ${st.rawText ? `<button type="button" onclick="clearImportArea()" class="text-xs text-slate-500 hover:text-rose-600">清空</button>` : ''}
+              </div>
+
+              ${st.blankCount > 0 ? `
+                <div class="mb-2 p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 font-medium">
+                  ⚠️ 偵測到文章中有 <strong>${st.blankCount}</strong> 處 <code>[空格]</code>（克漏字／文意選填痕跡）。建議先將 <code>[空格]</code> 替換為正確解答單字，分析出的句型會更完整！
+                </div>
+              ` : ''}
+
+              <textarea id="import-proofread-textarea" rows="7" oninput="handleRawTextChange(this.value)" placeholder="在此直接貼上英文閱讀測驗、範文段落，或透過上方相機 / PDF 匯入..." class="w-full p-3 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-blue-600">${escapeHtml(st.rawText)}</textarea>
+              <p class="text-[11px] text-slate-500 mt-1">
+                💡 提示：在上方文字框<strong>反白選取</strong>任意英文句子或片語，底部會立即跳出「+ 存為句型 / + 存為搭配詞」快捷列。
+              </p>
+            </div>
+
+            <!-- 洗淨亂碼 + 雙軌深度分析主按鈕 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <button type="button" onclick="runSmartExamSanitizer()" class="touch-btn rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-3 active:scale-[0.99] transition">
+                ✨ 洗淨考卷亂碼與題號
+              </button>
+              <button type="button" onclick="runOfflineDeepAnalysis()" class="touch-btn rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold px-4 py-3 shadow-sm active:scale-[0.99] transition">
+                🔍 深度分析句型與搭配詞
+              </button>
+            </div>
+          </section>
+
+          <!-- 步驟 3：軌道一深度分析結果卡片區 -->
+          ${st.analysisResult ? renderAnalysisResultsSection(st.analysisResult) : ''}
+
+          <!-- 步驟 4：軌道二瀏覽器本機小型語言模型 (Transformers.js v3) + 零記憶體 Prompt 複製 -->
+          <section class="lab-card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">軌道二：瀏覽器本機小型語言模型（選用）</h3>
+                <p class="text-[11px] text-slate-500">完全免費開源（Apache 2.0），下載至瀏覽器快取後可離線推論</p>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">
+                ${hw.hasWebGPU ? 'WebGPU 可用' : 'WASM CPU 模式'}
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <select onchange="LocalModelEngine.selectedModel = this.value" ${LocalModelEngine.status === 'loading' ? 'disabled' : ''} class="w-full touch-btn px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm">
+                ${LocalModelEngine.availableModels.map(m => `
+                  <option value="${escapeHtml(m.id)}" ${LocalModelEngine.selectedModel === m.id ? 'selected' : ''}>
+                    ${escapeHtml(m.label)} — ${escapeHtml(m.size)} (${escapeHtml(m.license)})
+                  </option>
+                `).join('')}
+              </select>
+
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                ${escapeHtml(LocalModelEngine.statusMessage)}
+                ${LocalModelEngine.status === 'loading' ? `
+                  <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-2">
+                    <div class="h-full bg-blue-600 transition-all" style="width: ${LocalModelEngine.progressPercent}%"></div>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${LocalModelEngine.status !== 'ready' ? `
+                  <button type="button" onclick="handleLoadLocalModel()" ${LocalModelEngine.status === 'loading' ? 'disabled' : ''} class="touch-btn rounded-xl bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 disabled:opacity-50">
+                    ${LocalModelEngine.status === 'loading' ? '下載模型中...' : '下載並載入本機模型'}
+                  </button>
+                ` : `
+                  <button type="button" onclick="handleRunLocalModelOnText()" ${st.localAiRunning ? 'disabled' : ''} class="touch-btn rounded-xl bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 disabled:opacity-50">
+                    ${st.localAiRunning ? '本機模型推論中...' : '請本機模型補充解析'}
+                  </button>
+                `}
+
+                <button type="button" onclick="copyProfessionalGSATPrompt()" class="touch-btn rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold px-3.5 py-2.5 active:bg-slate-50">
+                  複製專業學測分析 Prompt
+                </button>
+              </div>
+
+              ${LocalModelEngine.status === 'ready' ? `
+                <button type="button" onclick="LocalModelEngine.unloadModel(() => renderApp())" class="w-full py-1 text-xs text-slate-500 hover:text-rose-600">
+                  卸載本機模型以釋放 iPhone 記憶體
+                </button>
+              ` : ''}
+
+              ${st.localAiOutput ? `
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-slate-800 leading-relaxed">
+                  <div class="flex items-center justify-between font-bold text-emerald-900 mb-1">
+                    <span>本機小型語言模型推論輸出：</span>
+                    <button type="button" onclick="AppState.importState.localAiOutput=''; renderApp();" class="text-slate-500">關閉</button>
+                  </div>
+                  <pre class="whitespace-pre-wrap font-sans">${escapeHtml(st.localAiOutput)}</pre>
+                </div>
+              ` : ''}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderAnalysisResultsSection(res) {
+      const patterns = res.patterns || [];
+      const lexicals = res.lexicals || [];
+      const totalFound = patterns.length + lexicals.length;
+
+      return `
+        <section class="space-y-3">
+          <div class="lab-card p-4 border-blue-200 bg-blue-50/40">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">深度分析結果（共抓出 ${totalFound} 項）</h3>
+              <span class="text-xs font-semibold text-blue-700">句型 ${patterns.length} · 詞彙搭配 ${lexicals.length}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">
+              所有結果均已通過語法完整性過濾（排除 OCR 亂碼）。確認後可直接存入個人素材庫。
+            </p>
+          </div>
+
+          ${totalFound === 0 ? `
+            <div class="lab-card p-5 text-center space-y-2">
+              <p class="text-sm font-bold text-slate-800">此段落未偵測到內建規則庫中的特定高頻句型</p>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                你可以直接在上方文字框<strong>反白選取</strong>任意喜歡的句子，使用底部彈出的「+ 存為句型」工具列手動收錄！
+              </p>
+            </div>
+          ` : ''}
+
+          <!-- A. 實用句型卡片列表 -->
+          ${patterns.map((p, idx) => {
+            const cardKey = `pat-${idx}`;
+            const chosenTheme = AppState.importState.cardThemes[cardKey] || p.theme || GSAT_THEMES[0];
+            return `
+              <article class="lab-card p-4 border-l-4 border-l-blue-600 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-100 text-blue-800">A. 實用句型</span>
+                  <select onchange="AppState.importState.cardThemes['${cardKey}'] = this.value" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+                    ${GSAT_THEMES.map(t => `<option value="${t}" ${chosenTheme === t ? 'selected' : ''}>主題：${t}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <h4 class="text-sm sm:text-base font-bold text-blue-900">${escapeHtml(p.title)}</h4>
+                  <p class="text-xs font-semibold text-slate-700 mt-0.5">${escapeHtml(p.chinese)}</p>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-800">
+                  <span class="font-bold text-slate-900">原文句例：</span>${escapeHtml(p.originalSentence)}
+                </div>
+
+                <div class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                  <div><span class="font-bold text-slate-900">文法結構：</span>${escapeHtml(p.structure)}</div>
+                  <div><span class="font-bold text-slate-900">使用與情境：</span>${escapeHtml(p.usage)}</div>
+                  <div><span class="font-bold text-slate-900">替換與錯題提醒：</span>${escapeHtml(p.nuance)}</div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-blue-50/60 border border-blue-100 text-xs leading-relaxed">
+                  <div class="font-bold text-blue-900 mb-0.5">學測衍生例句：</div>
+                  <div class="text-slate-900 font-medium">${escapeHtml(p.derivedEn)}</div>
+                  <div class="text-slate-600 mt-0.5">${escapeHtml(p.derivedZh)}</div>
+                </div>
+
+                <button type="button" onclick="saveAnalyzedPatternCard(${idx})" class="w-full touch-btn rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold py-2.5 active:scale-[0.99] transition">
+                  + 確認加入個人素材庫
+                </button>
+              </article>
+            `;
+          }).join('')}
+
+          <!-- B. 進階詞彙與搭配詞卡片列表 -->
+          ${lexicals.map((lex, idx) => {
+            const cardKey = `lex-${idx}`;
+            const chosenTheme = AppState.importState.cardThemes[cardKey] || lex.theme || GSAT_THEMES[0];
+            const catLabel = lex.category === 'vocab' ? 'B. 進階詞彙' : 'B. 常用搭配詞';
+            const catBadge = lex.category === 'vocab' ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800';
+            const borderCol = lex.category === 'vocab' ? 'border-l-indigo-600' : 'border-l-emerald-600';
+
+            return `
+              <article class="lab-card p-4 border-l-4 ${borderCol} space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${catBadge}">${catLabel}</span>
+                  <select onchange="AppState.importState.cardThemes['${cardKey}'] = this.value" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+                    ${GSAT_THEMES.map(t => `<option value="${t}" ${chosenTheme === t ? 'selected' : ''}>主題：${t}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <h4 class="text-sm sm:text-base font-bold text-slate-900">
+                    ${escapeHtml(lex.term)}
+                    <span class="text-xs font-normal text-slate-500 ml-1">(${escapeHtml(lex.pos)})</span>
+                  </h4>
+                  <p class="text-xs font-semibold text-slate-700 mt-0.5">${escapeHtml(lex.chinese)}</p>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-800">
+                  <span class="font-bold text-slate-900">原文出處：</span>${escapeHtml(lex.originalSentence)}
+                </div>
+
+                <div class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                  <div><span class="font-bold text-slate-900">常見搭配詞：</span>${escapeHtml(lex.collocations)}</div>
+                  <div><span class="font-bold text-slate-900">同義與語氣差異：</span>${escapeHtml(lex.nuance)}</div>
+                  <div><span class="font-bold text-slate-900">適用作文情境：</span>${escapeHtml(lex.usage)}</div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100 text-xs leading-relaxed">
+                  <div class="font-bold text-emerald-900 mb-0.5">自然英文例句：</div>
+                  <div class="text-slate-900 font-medium">${escapeHtml(lex.exampleEn)}</div>
+                  <div class="text-slate-600 mt-0.5">${escapeHtml(lex.exampleZh)}</div>
+                </div>
+
+                <button type="button" onclick="saveAnalyzedLexicalCard(${idx})" class="w-full touch-btn rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 active:scale-[0.99] transition">
+                  + 確認加入個人素材庫
+                </button>
+              </article>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function handleRawTextChange(val) {
+      AppState.importState.rawText = val;
+      AppState.importState.blankCount = (val.match(/\[空格\]/g) || []).length;
+    }
+
+    function clearImportArea() {
+      AppState.importState.rawText = '';
+      AppState.importState.blankCount = 0;
+      AppState.importState.analysisResult = null;
+      AppState.importState.ocrStatusText = '';
+      hideSelectionToolbar();
+      renderApp();
+    }
+
+    async function processImageOCR(inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      const st = AppState.importState;
+      st.ocrStatusType = 'info';
+      st.ocrProgress = 5;
+      st.ocrStatusText = '正在進行圖片灰階與高對比去噪預處理（濾除淡鉛筆筆跡）...';
+      renderApp();
+
+      try {
+        const enhancedBlob = await ImagePreprocessor.enhanceExamImage(file);
+        st.ocrProgress = 18;
+        st.ocrStatusText = '正在啟動 Tesseract.js 英文文字辨識...';
+        renderApp();
+
+        if (!window.Tesseract) {
+          throw new Error('Tesseract.js 尚未載入完成，請檢查網路連線後重試');
+        }
+
+        const worker = await window.Tesseract.createWorker('eng', 1, {
+          logger: (m) => {
+            if (m.status === 'recognizing text') {
+              const pct = 20 + Math.round((m.progress || 0) * 75);
+              st.ocrProgress = pct;
+              st.ocrStatusText = `辨識考卷文字中... ${Math.round((m.progress || 0) * 100)}%`;
+              renderApp();
+            }
+          }
+        });
+
+        let rawOcr = '';
+        try {
+          const ret = await worker.recognize(enhancedBlob);
+          rawOcr = ret?.data?.text || '';
+        } finally {
+          await worker.terminate();
+        }
+
+        // 自動執行考卷亂碼洗淨器
+        const { cleanedText, blankCount, removedNoiseCount } = ExamSanitizer.sanitize(rawOcr);
+        st.rawText = cleanedText;
+        st.blankCount = blankCount;
+        st.ocrProgress = 100;
+        st.ocrStatusType = 'success';
+        st.ocrStatusText = `OCR 辨識完成！已自動過濾 ${removedNoiseCount} 處考卷雜訊，偵測到 ${blankCount} 個克漏字空格。請核對文字後點擊「深度分析」。`;
+      } catch (err) {
+        st.ocrStatusType = 'error';
+        st.ocrProgress = 0;
+        st.ocrStatusText = `OCR 辨識失敗：${err?.message || '圖片無法讀取'}。請確認光線清晰或改用直接貼上文字。`;
+      } finally {
+        inputEl.value = '';
+        renderApp();
+      }
+    }
+
+    async function processPdfFile(inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      const st = AppState.importState;
+      st.ocrStatusType = 'info';
+      st.ocrProgress = 25;
+      st.ocrStatusText = '正在讀取 PDF 檔案文字層...';
+      renderApp();
+
+      try {
+        if (!window.pdfjsLib) {
+          throw new Error('PDF.js 尚未載入，請檢查網路連線');
+        }
+        const buf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        const totalPages = pdf.numPages;
+
+        let pages = [1];
+        if (st.pdfPageRange && st.pdfPageRange.trim()) {
+          const parsed = st.pdfPageRange
+            .split(/[,，\s-]+/)
+            .map(n => parseInt(n, 10))
+            .filter(n => !isNaN(n) && n >= 1 && n <= totalPages);
+          if (parsed.length > 0) pages = [...new Set(parsed)].slice(0, 5);
+        }
+
+        const chunks = [];
+        for (const p of pages) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const line = content.items.map(it => it.str).join(' ');
+          if (line.trim()) chunks.push(line.trim());
+        }
+
+        const merged = chunks.join('\n\n').trim();
+        if (!st.sourceBook) st.sourceBook = file.name.replace(/\.pdf$/i, '');
+
+        if (merged.length < 25) {
+          st.ocrStatusType = 'warn';
+          st.ocrProgress = 0;
+          st.ocrStatusText = `此 PDF（共 ${totalPages} 頁）無內嵌文字層，判定為「純圖片掃描版 PDF」。替代方案：請在 iPhone 開啟該頁面並「螢幕截圖」，再點擊上方「照片圖庫選圖」即可透過高對比 OCR 辨識！`;
+        } else {
+          const { cleanedText, blankCount } = ExamSanitizer.sanitize(merged);
+          st.rawText = cleanedText;
+          st.blankCount = blankCount;
+          st.ocrStatusType = 'success';
+          st.ocrProgress = 100;
+          st.ocrStatusText = `已成功擷取 PDF 第 ${pages.join(', ')} 頁（共 ${totalPages} 頁）並完成初步洗淨！`;
+        }
+      } catch (err) {
+        st.ocrStatusType = 'error';
+        st.ocrProgress = 0;
+        st.ocrStatusText = `PDF 讀取失敗：${err?.message || '檔案可能受密碼保護或格式損毀'}。`;
+      } finally {
+        inputEl.value = '';
+        renderApp();
+      }
+    }
+
+    function runSmartExamSanitizer() {
+      const st = AppState.importState;
+      if (!st.rawText.trim()) {
+        showToast('請先輸入或辨識英文內容', 'warn');
+        return;
+      }
+      const { cleanedText, blankCount, removedNoiseCount } = ExamSanitizer.sanitize(st.rawText);
+      st.rawText = cleanedText;
+      st.blankCount = blankCount;
+      renderApp();
+      showToast(`已洗淨 ${removedNoiseCount} 處亂碼符號，偵測到 ${blankCount} 處 [空格]`, 'success');
+    }
+
+    function runOfflineDeepAnalysis() {
+      const st = AppState.importState;
+      if (!st.rawText.trim()) {
+        showToast('請先輸入或貼上英文段落', 'warn');
+        return;
+      }
+      const res = GSATDeepAnalyzer.analyzeOffline(st.rawText);
+      if (res.error) {
+        showToast(res.error, 'warn');
+        return;
+      }
+      st.analysisResult = res;
+      st.blankCount = res.blankCount;
+      renderApp();
+      const total = res.patterns.length + res.lexicals.length;
+      showToast(`深度分析完成！共抓出 ${total} 項學測句型與搭配詞`, 'success');
+    }
+
+    async function saveAnalyzedPatternCard(idx) {
+      const st = AppState.importState;
+      const p = st.analysisResult?.patterns?.[idx];
+      if (!p) return;
+      const theme = st.cardThemes[`pat-${idx}`] || p.theme || GSAT_THEMES[0];
+      const bookLabel = [st.sourceBook.trim(), st.chapter.trim()].filter(Boolean).join(' · ') || '題本分析匯入';
+
+      const material = {
+        id: uid('mat'),
+        category: 'pattern',
+        theme,
+        mastery: 'unlearned',
+        english: p.title,
+        chinese: p.chinese,
+        structure: p.structure,
+        usage: p.usage,
+        nuance: p.nuance,
+        exampleEn: p.derivedEn || p.originalSentence,
+        exampleZh: p.derivedZh || '',
+        sourceBook: bookLabel,
+        pageNumber: st.pageNumber.trim(),
+        createdAt: Date.now()
+      };
+
+      await DB.put('materials', material);
+      await refreshStateFromDB();
+      showToast('已將句型加入個人素材庫！', 'success');
+    }
+
+    async function saveAnalyzedLexicalCard(idx) {
+      const st = AppState.importState;
+      const lex = st.analysisResult?.lexicals?.[idx];
+      if (!lex) return;
+      const theme = st.cardThemes[`lex-${idx}`] || lex.theme || GSAT_THEMES[0];
+      const bookLabel = [st.sourceBook.trim(), st.chapter.trim()].filter(Boolean).join(' · ') || '題本分析匯入';
+
+      const material = {
+        id: uid('mat'),
+        category: lex.category || 'collocation',
+        theme,
+        mastery: 'unlearned',
+        english: lex.term,
+        chinese: lex.chinese,
+        structure: `${lex.pos}｜常見搭配詞：${lex.collocations}`,
+        usage: lex.usage,
+        nuance: lex.nuance,
+        exampleEn: lex.exampleEn || lex.originalSentence,
+        exampleZh: lex.exampleZh || '',
+        sourceBook: bookLabel,
+        pageNumber: st.pageNumber.trim(),
+        createdAt: Date.now()
+      };
+
+      await DB.put('materials', material);
+      await refreshStateFromDB();
+      showToast(`已將「${lex.term}」加入個人素材庫！`, 'success');
+    }
+
+    async function handleLoadLocalModel() {
+      await LocalModelEngine.loadModel(() => renderApp());
+    }
+
+    async function handleRunLocalModelOnText() {
+      const st = AppState.importState;
+      const { cleanedText } = ExamSanitizer.sanitize(st.rawText);
+      if (!cleanedText) {
+        showToast('請先輸入英文內容', 'warn');
+        return;
+      }
+      st.localAiRunning = true;
+      renderApp();
+      try {
+        const snippet = cleanedText.slice(0, 480);
+        const sysPrompt = 'You are a Taiwanese high school GSAT English writing teacher. Respond in Traditional Chinese. Extract 1 advanced sentence structure and 2 useful collocations from the text, with brief Chinese meanings.';
+        const userPrompt = `請用繁體中文從這段英文中挑出 1 個學測作文可用句型與 2 個實用搭配詞：\n"${snippet}"`;
+        st.localAiOutput = await LocalModelEngine.generateText(sysPrompt, userPrompt);
+      } catch (err) {
+        st.localAiOutput = `本機模型推論失敗：${err?.message || '記憶體不足'}`;
+      } finally {
+        st.localAiRunning = false;
+        renderApp();
+      }
+    }
+
+    function copyProfessionalGSATPrompt() {
+      const { cleanedText } = ExamSanitizer.sanitize(AppState.importState.rawText);
+      if (!cleanedText) {
+        showToast('請先在上方貼上或辨識英文內容', 'warn');
+        return;
+      }
+      const prompt = `請擔任台灣高中學測英文作文閱卷老師，用繁體中文幫我深度拆解以下英文文章（請忽略任何殘留空格標記）：
+
+「${cleanedText}」
+
+請依序整理成可直接背誦的作文素材卡片：
+A. 【實用句型】（至少 3 組）
+- 英文句型公式與原文例句
+- 精準中文意思與文法結構拆解
+- 使用條件與適用的學測作文主題情境
+- 高分句型替換寫法與台灣學生常見錯誤提醒
+- 2 句不同學測主題的衍生英文例句（附中文翻譯）
+
+B. 【進階詞彙與搭配詞】（至少 5 組）
+- 單字／片語與詞性、中文意思
+- 常見搭配詞 (Collocations)
+- 同義詞與語氣正式度差異
+- 自然英文例句與中文翻譯`;
+      copyToClipboard(prompt, '已複製專業學測分析 Prompt！');
+    }
+
+    /**
+     * ============================================================================
+     * 10. 反白選取即收錄浮動工具列邏輯 (Selectionchange / Touch / Mouse)
+     * ============================================================================
+     */
+    let currentSelectedSnippet = '';
+
+    function hideSelectionToolbar() {
+      const bar = document.getElementById('selection-toolbar');
+      if (bar) bar.classList.add('hidden');
+      if (bar) bar.classList.remove('flex');
+      currentSelectedSnippet = '';
+    }
+
+    function checkTextareaSelection() {
+      if (AppState.activeTab !== 'import') {
+        hideSelectionToolbar();
+        return;
+      }
+      const ta = document.getElementById('import-proofread-textarea');
+      if (!ta) return;
+
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      if (typeof start === 'number' && typeof end === 'number' && end > start) {
+        const selected = ta.value.substring(start, end).trim();
+        if (selected.length >= 3) {
+          currentSelectedSnippet = selected;
+          const bar = document.getElementById('selection-toolbar');
+          const preview = document.getElementById('selection-preview-text');
+          if (bar && preview) {
+            preview.textContent = selected;
+            bar.classList.remove('hidden');
+            bar.classList.add('flex');
+          }
+          return;
+        }
+      }
+      hideSelectionToolbar();
+    }
+
+    document.addEventListener('selectionchange', checkTextareaSelection);
+    document.addEventListener('mouseup', () => setTimeout(checkTextareaSelection, 30));
+    document.addEventListener('touchend', () => setTimeout(checkTextareaSelection, 60));
+
+    function openQuickSaveSelectionModal(defaultCategory = 'pattern') {
+      const snippet = currentSelectedSnippet;
+      if (!snippet) return;
+      hideSelectionToolbar();
+
+      const st = AppState.importState;
+      const bookLabel = [st.sourceBook.trim(), st.chapter.trim()].filter(Boolean).join(' · ') || '題本反白收錄';
+      const pageLabel = st.pageNumber.trim();
+
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="bg-white w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900">快速收錄反白素材</h3>
+            <button type="button" onclick="closeModal()" class="touch-btn px-2 text-sm text-slate-500">關閉</button>
+          </div>
+          <form id="quick-save-selection-form" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">分類</label>
+                <select name="category" class="w-full touch-btn px-3 py-2 rounded-xl border border-slate-300">
+                  ${Object.entries(CATEGORY_MAP).map(([k, v]) => `<option value="${k}" ${defaultCategory === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">學測主題</label>
+                <select name="theme" class="w-full touch-btn px-3 py-2 rounded-xl border border-slate-300">
+                  ${GSAT_THEMES.map(t => `<option value="${t}">${t}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">英文句型 / 搭配詞 *</label>
+              <textarea name="english" rows="2" required class="w-full p-3 rounded-xl border border-slate-300">${escapeHtml(snippet)}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">中文意思 *</label>
+              <input type="text" name="chinese" required placeholder="請輸入精準繁體中文解釋" class="w-full touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">文法結構 / 常見搭配詞</label>
+              <input type="text" name="structure" placeholder="例如：S + be derived from + N / V-ing" class="w-full touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">適用作文情境與提醒</label>
+              <input type="text" name="usage" placeholder="例如：適合用於論述運動或閱讀的好處" class="w-full touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">個人例句</label>
+              <textarea name="exampleEn" rows="2" class="w-full p-3 rounded-xl border border-slate-300">${escapeHtml(snippet)}</textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" name="sourceBook" value="${escapeHtml(bookLabel)}" placeholder="題本與章節" class="touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+              <input type="text" name="pageNumber" value="${escapeHtml(pageLabel)}" placeholder="頁碼" class="touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <button type="submit" class="w-full touch-btn rounded-xl bg-blue-700 text-white font-bold py-3">儲存至個人素材庫</button>
+          </form>
+        </div>
+      `;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+
+      document.getElementById('quick-save-selection-form').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        const item = {
+          id: uid('mat'),
+          category: fd.get('category'),
+          theme: fd.get('theme'),
+          mastery: 'unlearned',
+          english: fd.get('english').trim(),
+          chinese: fd.get('chinese').trim(),
+          structure: fd.get('structure').trim(),
+          usage: fd.get('usage').trim(),
+          nuance: '',
+          exampleEn: fd.get('exampleEn').trim(),
+          exampleZh: '',
+          sourceBook: fd.get('sourceBook').trim(),
+          pageNumber: fd.get('pageNumber').trim(),
+          createdAt: Date.now()
+        };
+        await DB.put('materials', item);
+        await refreshStateFromDB();
+        closeModal();
+        renderApp();
+        showToast('已成功收錄至個人素材庫！', 'success');
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 11. 分頁 3：個人作文素材庫 (Personal Library CRUD + 搜尋/雙重篩選)
+     * ============================================================================
+     */
+    function renderLibraryTab() {
+      const ls = AppState.libraryState;
+      const q = ls.searchQuery.trim().toLowerCase();
+
+      const filtered = AppState.materials.filter(item => {
+        if (ls.filterCategory !== 'all' && item.category !== ls.filterCategory) return false;
+        if (ls.filterTheme !== 'all' && item.theme !== ls.filterTheme) return false;
+        if (ls.filterMastery !== 'all' && item.mastery !== ls.filterMastery) return false;
+        if (q) {
+          const hay = [
+            item.english, item.chinese, item.structure, item.usage,
+            item.nuance, item.exampleEn, item.exampleZh, item.sourceBook, item.pageNumber
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div class="space-y-3.5">
+          <!-- 搜尋與篩選控制區 -->
+          <section class="lab-card p-3.5 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <input type="search" value="${escapeHtml(ls.searchQuery)}" oninput="AppState.libraryState.searchQuery = this.value; renderApp();" placeholder="搜尋英文句型、單字、中文意思或題本..." class="w-full touch-btn pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50/70 text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600" />
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+              </div>
+              <button type="button" onclick="openMaterialEditorModal(null)" class="touch-btn px-3.5 py-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold shrink-0 active:bg-blue-800">
+                + 新增
+              </button>
+            </div>
+
+            <!-- 分類橫向膠囊列 -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button type="button" onclick="AppState.libraryState.filterCategory = 'all'; renderApp();" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${ls.filterCategory === 'all' ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-600'}">
+                全部分類
+              </button>
+              ${Object.entries(CATEGORY_MAP).map(([key, info]) => `
+                <button type="button" onclick="AppState.libraryState.filterCategory = '${key}'; renderApp();" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${ls.filterCategory === key ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-600'}">
+                  ${info.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- 學測主題與精熟度雙篩選 -->
+            <div class="grid grid-cols-2 gap-2">
+              <select onchange="AppState.libraryState.filterTheme = this.value; renderApp();" class="touch-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-medium">
+                <option value="all" ${ls.filterTheme === 'all' ? 'selected' : ''}>學測主題：全部</option>
+                ${GSAT_THEMES.map(t => `<option value="${t}" ${ls.filterTheme === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+
+              <select onchange="AppState.libraryState.filterMastery = this.value; renderApp();" class="touch-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-medium">
+                <option value="all" ${ls.filterMastery === 'all' ? 'selected' : ''}>精熟度：全部</option>
+                ${Object.entries(MASTERY_MAP).map(([k, v]) => `<option value="${k}" ${ls.filterMastery === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+              </select>
+            </div>
+          </section>
+
+          <div class="flex items-center justify-between px-1 text-xs text-slate-600">
+            <span class="font-semibold">共顯示 ${filtered.length} / ${AppState.materials.length} 則素材</span>
+            <span class="text-[11px] text-slate-400">點擊右上角徽章可切換精熟度</span>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="lab-card p-8 text-center space-y-2">
+              <p class="text-sm font-bold text-slate-800">找不到符合條件的素材</p>
+              <p class="text-xs text-slate-500">請調整篩選條件，或點擊右上角「+ 新增」手動建立個人句型。</p>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${filtered.map(item => renderLibraryItemCard(item)).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderLibraryItemCard(item) {
+      const isExpanded = !!AppState.libraryState.expandedIds[item.id];
+      const catInfo = CATEGORY_MAP[item.category] || CATEGORY_MAP.pattern;
+      const mastInfo = MASTERY_MAP[item.mastery] || MASTERY_MAP.unlearned;
+      const sourceText = [item.sourceBook, item.pageNumber].filter(Boolean).join(' · ');
+
+      return `
+        <article class="lab-card p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${catInfo.badge}">${catInfo.label}</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">${escapeHtml(item.theme || '通用')}</span>
+            </div>
+
+            <button type="button" onclick="cycleMaterialMastery('${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${mastInfo.badge} active:scale-95 transition shrink-0">
+              ${mastInfo.label} ↻
+            </button>
+          </div>
+
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(item.english)}</h3>
+          <p class="text-xs sm:text-sm text-slate-700 mt-1">${escapeHtml(item.chinese)}</p>
+
+          ${sourceText ? `
+            <div class="text-[11px] text-slate-500 mt-2">📖 出處：${escapeHtml(sourceText)}</div>
+          ` : ''}
+
+          ${isExpanded ? `
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2 text-xs text-slate-700 leading-relaxed">
+              ${item.structure ? `<div><span class="font-bold text-slate-900">結構 / 搭配詞：</span>${escapeHtml(item.structure)}</div>` : ''}
+              ${item.usage ? `<div><span class="font-bold text-slate-900">適用作文情境：</span>${escapeHtml(item.usage)}</div>` : ''}
+              ${item.nuance ? `<div><span class="font-bold text-slate-900">替換 / 錯題提醒：</span>${escapeHtml(item.nuance)}</div>` : ''}
+              ${item.exampleEn ? `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="font-bold text-slate-800 mb-0.5">例句：</div>
+                  <div class="text-slate-900 font-medium">${escapeHtml(item.exampleEn)}</div>
+                  ${item.exampleZh ? `<div class="text-slate-600 mt-1">${escapeHtml(item.exampleZh)}</div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button type="button" onclick="toggleLibraryExpand('${escapeHtml(item.id)}')" class="touch-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">
+              ${isExpanded ? '收合詳情 ▲' : '展開結構與例句 ▼'}
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="launchPracticeForMaterial('${escapeHtml(item.id)}')" class="touch-btn px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold active:bg-blue-100">
+                練習
+              </button>
+              <button type="button" onclick="openMaterialEditorModal('${escapeHtml(item.id)}')" class="touch-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold active:bg-slate-200">
+                編輯
+              </button>
+              <button type="button" onclick="deleteLibraryMaterial('${escapeHtml(item.id)}')" class="touch-btn px-2.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold">
+                刪除
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function toggleLibraryExpand(id) {
+      AppState.libraryState.expandedIds[id] = !AppState.libraryState.expandedIds[id];
+      renderApp();
+    }
+
+    async function cycleMaterialMastery(id) {
+      const item = AppState.materials.find(m => m.id === id);
+      if (!item) return;
+      const order = ['unlearned', 'learning', 'mastered'];
+      const next = order[(order.indexOf(item.mastery) + 1) % order.length];
+      item.mastery = next;
+      await DB.put('materials', item);
+      await refreshStateFromDB();
+      renderApp();
+      showToast(`已更新為「${MASTERY_MAP[next].label}」`, 'info');
+    }
+
+    function deleteLibraryMaterial(id) {
+      openConfirmModal({
+        title: '刪除此筆素材？',
+        message: '確定要從個人素材庫移除這則句型／詞彙嗎？建議定期匯出 JSON 備份以防誤刪。',
+        confirmLabel: '確認刪除',
+        danger: true,
+        onConfirm: async () => {
+          await DB.delete('materials', id);
+          await refreshStateFromDB();
+          renderApp();
+          showToast('已刪除素材', 'info');
+        }
+      });
+    }
+
+    function openMaterialEditorModal(id) {
+      const existing = id ? AppState.materials.find(m => m.id === id) : null;
+      const item = existing || {
+        id: uid('mat'),
+        category: 'pattern',
+        theme: GSAT_THEMES[0],
+        mastery: 'unlearned',
+        english: '',
+        chinese: '',
+        structure: '',
+        usage: '',
+        nuance: '',
+        exampleEn: '',
+        exampleZh: '',
+        sourceBook: '',
+        pageNumber: '',
+        createdAt: Date.now()
+      };
+
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="bg-white w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900">${existing ? '編輯作文素材' : '手動新增作文素材'}</h3>
+            <button type="button" onclick="closeModal()" class="touch-btn px-2 text-sm text-slate-500">關閉</button>
+          </div>
+          <form id="material-editor-form" class="space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">分類</label>
+                <select name="category" class="w-full touch-btn px-2 py-2 rounded-xl border border-slate-300">
+                  ${Object.entries(CATEGORY_MAP).map(([k, v]) => `<option value="${k}" ${item.category === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">主題</label>
+                <select name="theme" class="w-full touch-btn px-2 py-2 rounded-xl border border-slate-300">
+                  ${GSAT_THEMES.map(t => `<option value="${t}" ${item.theme === t ? 'selected' : ''}>${t}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">精熟度</label>
+                <select name="mastery" class="w-full touch-btn px-2 py-2 rounded-xl border border-slate-300">
+                  ${Object.entries(MASTERY_MAP).map(([k, v]) => `<option value="${k}" ${item.mastery === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">英文句型 / 詞彙 *</label>
+              <textarea name="english" rows="2" required placeholder="例如：The + 比較級 + S + V, the + 比較級 + S + V" class="w-full p-3 rounded-xl border border-slate-300">${escapeHtml(item.english)}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">中文意思 *</label>
+              <input type="text" name="chinese" required value="${escapeHtml(item.chinese)}" placeholder="精準繁體中文解釋" class="w-full touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">文法結構 / 詞性與搭配詞</label>
+              <input type="text" name="structure" value="${escapeHtml(item.structure || '')}" placeholder="例如：vt.｜curb swelling and pain / curb pollution" class="w-full touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">使用條件與適用作文情境</label>
+              <input type="text" name="usage" value="${escapeHtml(item.usage || '')}" placeholder="適合放在哪一段或哪種議題" class="w-full touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">同義替換 / 常見錯誤 / 語氣差異</label>
+              <input type="text" name="nuance" value="${escapeHtml(item.nuance || '')}" placeholder="常見誤用或同義表達比較" class="w-full touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">衍生或個人英文例句</label>
+              <textarea name="exampleEn" rows="2" placeholder="完整英文例句" class="w-full p-3 rounded-xl border border-slate-300">${escapeHtml(item.exampleEn || '')}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">例句中文翻譯</label>
+              <input type="text" name="exampleZh" value="${escapeHtml(item.exampleZh || '')}" placeholder="例句翻譯" class="w-full touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" name="sourceBook" value="${escapeHtml(item.sourceBook || '')}" placeholder="題本名稱與章節" class="touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+              <input type="text" name="pageNumber" value="${escapeHtml(item.pageNumber || '')}" placeholder="頁碼" class="touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <button type="submit" class="w-full touch-btn rounded-xl bg-blue-700 text-white font-bold py-3">儲存素材</button>
+          </form>
+        </div>
+      `;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+
+      document.getElementById('material-editor-form').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        const saved = {
+          ...item,
+          category: fd.get('category'),
+          theme: fd.get('theme'),
+          mastery: fd.get('mastery'),
+          english: fd.get('english').trim(),
+          chinese: fd.get('chinese').trim(),
+          structure: fd.get('structure').trim(),
+          usage: fd.get('usage').trim(),
+          nuance: fd.get('nuance').trim(),
+          exampleEn: fd.get('exampleEn').trim(),
+          exampleZh: fd.get('exampleZh').trim(),
+          sourceBook: fd.get('sourceBook').trim(),
+          pageNumber: fd.get('pageNumber').trim()
+        };
+        await DB.put('materials', saved);
+        await refreshStateFromDB();
+        closeModal();
+        renderApp();
+        showToast(existing ? '素材已更新' : '已新增素材', 'success');
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 12. 分頁 4：英文練習區 (6 種互動練習模式 + 先作答後解析原則)
+     * ============================================================================
+     */
+    const ALL_PRACTICE_MODES = [
+      '中翻英',
+      '句型改寫',
+      '詞彙搭配填空',
+      '指定主題造句',
+      '學測作文議題論述',
+      '綜合素材段落寫作'
+    ];
+
+    function pickTargetMaterial(predicate = null) {
+      let pool = AppState.materials;
+      if (predicate) {
+        const sub = pool.filter(predicate);
+        if (sub.length > 0) pool = sub;
+      }
+      if (pool.length === 0) return null;
+      const unmastered = pool.filter(m => m.mastery !== 'mastered');
+      const finalPool = unmastered.length > 0 ? unmastered : pool;
+      return finalPool[Math.floor(Math.random() * finalPool.length)];
+    }
+
+    function buildPracticeQuestion(mode, forcedItem = null) {
+      const ps = AppState.practiceState;
+      ps.mode = mode;
+      ps.userAnswer = '';
+      ps.hintRevealed = false;
+      ps.submitted = false;
+      ps.checkedChecklist = {};
+
+      if (mode === '學測作文議題論述') {
+        const topic = GSAT_ESSAY_TOPICS[Math.floor(Math.random() * GSAT_ESSAY_TOPICS.length)];
+        const bonus = forcedItem || pickTargetMaterial();
+        ps.question = {
+          mode,
+          title: topic.title,
+          theme: topic.theme,
+          promptZh: topic.guideZh,
+          promptEn: topic.guideEn,
+          hint: bonus
+            ? `建議嘗試在段落中運用個人素材：「${bonus.english}」（${bonus.chinese}）`
+            : '段落結構建議：Topic Sentence → Supporting Reasons & Example → Concluding Sentence',
+          checklist: topic.checklist,
+          items: bonus ? [bonus] : []
+        };
+        return;
+      }
+
+      if (AppState.materials.length === 0) {
+        ps.question = null;
+        return;
+      }
+
+      if (mode === '綜合素材段落寫作') {
+        const shuffled = [...AppState.materials].sort(() => Math.random() - 0.5);
+        const picked = forcedItem
+          ? [forcedItem, ...shuffled.filter(x => x.id !== forcedItem.id).slice(0, 2)]
+          : shuffled.slice(0, Math.min(3, shuffled.length));
+        ps.question = {
+          mode,
+          title: '多素材串聯段落寫作挑戰',
+          theme: picked[0]?.theme || GSAT_THEMES[0],
+          promptZh: `請自選一個學測議題，寫一段 3～5 句連貫的英文段落，並自然融入以下 ${picked.length} 項素材：`,
+          promptEn: picked.map((it, i) => `(${i + 1}) ${it.english} — ${it.chinese}`).join('\n'),
+          hint: '提示：先寫一句主題句點出立場，接著將進階詞彙或搭配詞放入原因與舉例句中。',
+          items: picked
+        };
+        return;
+      }
+
+      const item = forcedItem || (
+        mode === '句型改寫'
+          ? pickTargetMaterial(m => m.category === 'pattern' || m.category === 'rhetoric')
+          : mode === '詞彙搭配填空'
+            ? pickTargetMaterial(m => Boolean(m.exampleEn))
+            : pickTargetMaterial()
+      );
+
+      if (!item) {
+        ps.question = null;
+        return;
+      }
+
+      if (mode === '中翻英') {
+        ps.question = {
+          mode,
+          title: '中翻英實戰訓練',
+          theme: item.theme,
+          promptZh: '請將下列中文句子翻譯成道地且符合學測高分標準的英文：',
+          promptEn: item.exampleZh || item.chinese,
+          hint: `目標類型：${CATEGORY_MAP[item.category]?.label}｜結構線索：${item.structure || '請回想該主題的核心表達'}`,
+          items: [item]
+        };
+      } else if (mode === '句型改寫') {
+        ps.question = {
+          mode,
+          title: '高分句型升級改寫',
+          theme: item.theme,
+          promptZh: '請運用你收集的高分句型結構，將下方語意改寫為具學測亮點的進階英文句子：',
+          promptEn: `語意目標：${item.exampleZh || item.chinese}`,
+          hint: `句型公式提示：${item.structure || item.nuance || '嘗試使用倒裝、分詞構句或比較級強調句型'}`,
+          items: [item]
+        };
+      } else if (mode === '詞彙搭配填空') {
+        const baseSent = item.exampleEn || item.english;
+        const words = item.english
+          .replace(/\([^)]*\)/g, '')
+          .split(/\s+/)
+          .map(w => w.replace(/[^a-zA-Z-]/g, ''))
+          .filter(w => w.length >= 4 && !['more', 'less', 'that', 'with', 'from', 'into'].includes(w.toLowerCase()));
+        const targetWord = words[0] || '';
+        const maskedSent = targetWord
+          ? baseSent.replace(new RegExp(`\\b${targetWord}[a-z]*\\b`, 'i'), '________')
+          : `________ (${item.chinese})`;
+
+        ps.question = {
+          mode,
+          title: '詞彙與搭配詞填空',
+          theme: item.theme,
+          promptZh: '請根據句意與中文提示，填入正確的英文單字或片語（注意時態與詞性變化）：',
+          promptEn: `${maskedSent}\n（中文提示：${item.exampleZh || item.chinese}）`,
+          hint: `首字母提示：${targetWord ? targetWord[0].toUpperCase() + '...' : item.english.slice(0, 2) + '...'}｜結構與搭配：${item.structure || item.chinese}`,
+          items: [item]
+        };
+      } else {
+        // 指定主題造句
+        ps.question = {
+          mode: '指定主題造句',
+          title: `指定主題造句（${item.theme}）`,
+          theme: item.theme,
+          promptZh: `請針對「${item.theme}」學測主題，親自造出 1～2 句完整英文句子，並正確運用下列素材：`,
+          promptEn: `目標素材：${item.english}（${item.chinese}）`,
+          hint: `適用情境：${item.usage || '可用於論述原因、影響或提出解決方案'}`,
+          items: [item]
+        };
+      }
+    }
+
+    function launchPracticeForMaterial(id) {
+      const item = AppState.materials.find(m => m.id === id);
+      if (!item) return;
+      const mode = (item.category === 'pattern' || item.category === 'rhetoric') ? '中翻英' : '指定主題造句';
+      buildPracticeQuestion(mode, item);
+      switchTab('practice');
+    }
+
+    function renderPracticeTab() {
+      const ps = AppState.practiceState;
+      if (!ps.question && (AppState.materials.length > 0 || ps.mode === '學測作文議題論述')) {
+        buildPracticeQuestion(ps.mode);
+      }
+      const q = ps.question;
+
+      return `
+        <div class="space-y-4">
+          <!-- 6 種練習模式選擇器 -->
+          <section class="lab-card p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-sm font-bold text-slate-900">選擇學測寫作練習模式</h2>
+              <span class="text-[11px] text-blue-700 font-semibold">先自主作答 · 後核對解析</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              ${ALL_PRACTICE_MODES.map(m => `
+                <button type="button" onclick="buildPracticeQuestion('${m}'); renderApp();" class="touch-btn px-2.5 py-2 rounded-xl text-xs font-semibold border transition ${
+                  ps.mode === m
+                    ? 'bg-blue-700 text-white border-blue-700 shadow-xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white'
+                }">
+                  ${m}
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          ${!q ? `
+            <section class="lab-card p-6 text-center space-y-3">
+              <h3 class="text-base font-bold text-slate-900">素材庫目前沒有資料</h3>
+              <p class="text-xs text-slate-600">請先前往「題本分析」匯入素材，或直接切換至「學測作文議題論述」練習段落寫作。</p>
+              <div class="flex justify-center gap-2">
+                <button type="button" onclick="switchTab('import')" class="touch-btn px-4 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold">前往題本分析</button>
+                <button type="button" onclick="buildPracticeQuestion('學測作文議題論述'); renderApp();" class="touch-btn px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold">學測議題論述</button>
+              </div>
+            </section>
+          ` : `
+            <!-- 題目作答區（作答前嚴格隱藏標準答案與詳細解析） -->
+            <section class="lab-card p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-bold">${escapeHtml(q.mode)}</span>
+                  <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">${escapeHtml(q.theme)}</span>
+                </div>
+                <button type="button" onclick="buildPracticeQuestion('${escapeHtml(ps.mode)}'); renderApp();" class="touch-btn px-2.5 py-1 rounded-lg text-xs font-bold text-blue-700 hover:bg-blue-50">
+                  換一題 ↻
+                </button>
+              </div>
+
+              <div>
+                <h3 class="text-base font-bold text-slate-900">${escapeHtml(q.title)}</h3>
+                <p class="text-xs text-slate-600 mt-1">${escapeHtml(q.promptZh)}</p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 whitespace-pre-line leading-relaxed">
+                ${escapeHtml(q.promptEn)}
+              </div>
+
+              <!-- 微提示按鈕（僅在未提交前顯示結構線索，絕不洩漏完整答案） -->
+              ${!ps.submitted ? `
+                <div>
+                  <button type="button" onclick="AppState.practiceState.hintRevealed = !AppState.practiceState.hintRevealed; renderApp();" class="text-xs font-bold text-amber-700 hover:underline">
+                    ${ps.hintRevealed ? '隱藏提示 ▲' : '需要一點提示（僅提供結構線索，不給答案）▼'}
+                  </button>
+                  ${ps.hintRevealed ? `
+                    <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                      💡 ${escapeHtml(q.hint)}
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+
+              <!-- 作答輸入框 + 即時字數統計 -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-bold text-slate-800">你的英文作答：</label>
+                  <span class="text-[11px] font-semibold text-blue-700">
+                    字數統計：${ps.userAnswer.trim() ? ps.userAnswer.trim().split(/\s+/).length : 0} words
+                  </span>
+                </div>
+                <textarea rows="5" ${ps.submitted ? 'readonly' : ''} oninput="updatePracticeAnswerText(this.value)" placeholder="請先自行思考並輸入英文句子或段落，送出後即可核對參考解析與架構檢核..." class="w-full p-3 rounded-xl border ${ps.submitted ? 'border-slate-200 bg-slate-50 text-slate-800' : 'border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-blue-600'}">${escapeHtml(ps.userAnswer)}</textarea>
+              </div>
+
+              ${!ps.submitted ? `
+                <button type="button" onclick="handleSubmitPractice()" class="w-full touch-btn rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm py-3 shadow-sm active:scale-[0.99] transition">
+                  送出作答並查看解析
+                </button>
+              ` : ''}
+            </section>
+
+            <!-- 提交作答後才顯示的參考解析、架構檢核表與自評紀錄 -->
+            ${ps.submitted ? renderPracticeFeedbackSection(q) : ''}
+          `}
+        </div>
+      `;
+    }
+
+    function updatePracticeAnswerText(val) {
+      AppState.practiceState.userAnswer = val;
+      // 局部更新字數顯示而不重繪整個 textarea 以保留游標位置
+      const labels = document.querySelectorAll('span');
+      for (const el of labels) {
+        if (el.textContent.startsWith('字數統計：')) {
+          const count = val.trim() ? val.trim().split(/\s+/).length : 0;
+          el.textContent = `字數統計：${count} words`;
+          break;
+        }
+      }
+    }
+
+    function handleSubmitPractice() {
+      if (!AppState.practiceState.userAnswer.trim()) {
+        showToast('請先寫下你的英文作答，再查看解析！', 'warn');
+        return;
+      }
+      AppState.practiceState.submitted = true;
+      renderApp();
+    }
+
+    function renderPracticeFeedbackSection(q) {
+      const ps = AppState.practiceState;
+
+      return `
+        <section class="lab-card p-4 border-emerald-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">參考範文解析與自我檢核</h3>
+            <button type="button" onclick="AppState.practiceState.submitted = false; renderApp();" class="text-xs font-bold text-blue-700">
+              修改作答
+            </button>
+          </div>
+
+          <!-- 學測作文議題論述專屬架構檢核表 -->
+          ${q.checklist ? `
+            <div class="p-3.5 rounded-xl bg-blue-50/60 border border-blue-200 space-y-2">
+              <div class="text-xs font-bold text-blue-900">段落架構檢核表（請逐項核對你的段落）：</div>
+              ${q.checklist.map((chk, i) => `
+                <label class="flex items-start gap-2 text-xs text-slate-800 cursor-pointer">
+                  <input type="checkbox" ${ps.checkedChecklist[i] ? 'checked' : ''} onchange="AppState.practiceState.checkedChecklist[${i}] = this.checked" class="mt-0.5 rounded border-slate-300 text-blue-600" />
+                  <span>${escapeHtml(chk)}</span>
+                </label>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <!-- 目標素材標準結構與例句對照 -->
+          <div class="space-y-3">
+            ${q.items.map(item => `
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs leading-relaxed">
+                <div class="font-bold text-blue-900 text-sm">${escapeHtml(item.english)}</div>
+                <div class="text-slate-700"><span class="font-bold">中文意思：</span>${escapeHtml(item.chinese)}</div>
+                ${item.structure ? `<div class="text-slate-700"><span class="font-bold">文法結構 / 搭配：</span>${escapeHtml(item.structure)}</div>` : ''}
+                ${item.nuance ? `<div class="text-slate-700"><span class="font-bold">替換與錯題提醒：</span>${escapeHtml(item.nuance)}</div>` : ''}
+                ${item.exampleEn ? `
+                  <div class="pt-1.5 border-t border-slate-200">
+                    <div class="font-bold text-slate-800">參考例句：</div>
+                    <div class="text-slate-900 font-medium">${escapeHtml(item.exampleEn)}</div>
+                    <div class="text-slate-600">${escapeHtml(item.exampleZh || '')}</div>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- 自我檢核評量按鈕（寫入學習歷程並更新精熟度） -->
+          <div class="pt-2 border-t border-slate-200">
+            <div class="text-xs font-bold text-slate-900 mb-2">核對完解析後，請選擇本次自我檢核結果（將自動更新素材精熟度與學習紀錄）：</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="savePracticeResult('需加強', 'unlearned')" class="touch-btn rounded-xl bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold py-2.5 active:scale-95 transition">
+                需加強
+              </button>
+              <button type="button" onclick="savePracticeResult('小瑕疵', 'learning')" class="touch-btn rounded-xl bg-blue-100 text-blue-900 border border-blue-200 text-xs font-bold py-2.5 active:scale-95 transition">
+                小瑕疵
+              </button>
+              <button type="button" onclick="savePracticeResult('完全正確', 'mastered')" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold py-2.5 active:scale-95 transition">
+                完全正確
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    async function savePracticeResult(ratingLabel, newMastery) {
+      const ps = AppState.practiceState;
+      const q = ps.question;
+      if (!q) return;
+
+      const now = Date.now();
+      const log = {
+        id: uid('log'),
+        mode: q.mode,
+        theme: q.theme,
+        title: q.title,
+        userAnswer: ps.userAnswer.trim(),
+        rating: ratingLabel,
+        materialIds: q.items.map(i => i.id),
+        practicedAt: now
+      };
+      await DB.put('practiceLogs', log);
+
+      for (const it of q.items) {
+        const target = AppState.materials.find(m => m.id === it.id);
+        if (target) {
+          target.mastery = newMastery;
+          await DB.put('materials', target);
+        }
+      }
+
+      await refreshStateFromDB();
+      showToast(`已儲存練習紀錄（${ratingLabel}）！`, 'success');
+      buildPracticeQuestion(ps.mode);
+      renderApp();
+    }
+
+    /**
+     * ============================================================================
+     * 13. 分頁 5：學習紀錄、錯題本與 JSON 備份還原 (Records & Backup)
+     * ============================================================================
+     */
+    function renderRecordsTab() {
+      const forgettable = AppState.materials.filter(m => m.mastery !== 'mastered');
+      const logs = AppState.practiceLogs;
+      const mistakes = AppState.mistakes;
+
+      return `
+        <div class="space-y-4">
+          <!-- 1. JSON 完整備份與還原 -->
+          <section class="lab-card p-4 border-blue-200 space-y-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">1. 完整資料備份與還原 (JSON)</h2>
+              <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                包含全部 <strong>${AppState.materials.length}</strong> 則素材、<strong>${logs.length}</strong> 筆練習紀錄與 <strong>${mistakes.length}</strong> 筆錯誤筆記。
+              </p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+              <strong>⚠️ iOS Safari 資料保存提醒：</strong>若在 Safari 一般分頁連續 7 天未開啟，系統可能清除本機網站資料。請定期點擊「匯出 JSON 備份」存至 iPhone「檔案 (Files)」，並將本網站「加入主畫面」。
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="exportFullJsonBackup()" class="touch-btn rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-3 active:scale-[0.99] transition">
+                匯出 JSON 備份
+              </button>
+              <label class="touch-btn rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-bold px-3.5 py-3 flex items-center justify-center cursor-pointer active:bg-slate-50">
+                <span>匯入 JSON 還原</span>
+                <input type="file" accept=".json,application/json" onchange="importFullJsonBackup(this)" class="hidden" />
+              </label>
+            </div>
+          </section>
+
+          <!-- 2. 易忘句型與未掌握素材重練清單 -->
+          <section class="lab-card p-4">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">2. 易忘素材重練清單 (${forgettable.length})</h2>
+                <p class="text-xs text-slate-500">篩選所有「尚未學會」與「正在學習」的句型與詞彙</p>
+              </div>
+            </div>
+
+            ${forgettable.length === 0 ? `
+              <div class="p-4 rounded-xl bg-slate-50 text-center text-xs text-slate-500">
+                目前沒有未掌握素材！
+              </div>
+            ` : `
+              <div class="divide-y divide-slate-100">
+                ${forgettable.map(item => `
+                  <div class="py-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 mb-0.5">
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${MASTERY_MAP[item.mastery]?.badge}">
+                          ${MASTERY_MAP[item.mastery]?.label}
+                        </span>
+                        <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(item.english)}</span>
+                      </div>
+                      <div class="text-[11px] text-slate-500 truncate">${escapeHtml(item.chinese)}</div>
+                    </div>
+                    <button type="button" onclick="launchPracticeForMaterial('${escapeHtml(item.id)}')" class="touch-btn px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold shrink-0 active:bg-blue-100">
+                      立即重練
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- 3. 個人常見錯誤筆記本 -->
+          <section class="lab-card p-4">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">3. 個人常見錯誤筆記本 (${mistakes.length})</h2>
+                <p class="text-xs text-slate-500">記錄考前必看的文法、拼字與中式英文修正對照</p>
+              </div>
+              <button type="button" onclick="openMistakeEditorModal()" class="touch-btn px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold shrink-0">
+                + 新增錯題
+              </button>
+            </div>
+
+            ${mistakes.length === 0 ? `
+              <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500">
+                尚無錯誤筆記，點擊右上角「+ 新增錯題」記錄易錯文法吧！
+              </div>
+            ` : `
+              <div class="space-y-2.5 mt-2">
+                ${mistakes.map(mk => `
+                  <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between">
+                      <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold border border-rose-200">${escapeHtml(mk.category)}</span>
+                      <button type="button" onclick="deleteMistakeItem('${escapeHtml(mk.id)}')" class="text-slate-400 hover:text-rose-600">刪除</button>
+                    </div>
+                    <div class="p-2 rounded-lg bg-rose-50/70 text-rose-900"><span class="font-bold">✗ 誤：</span>${escapeHtml(mk.wrongText)}</div>
+                    <div class="p-2 rounded-lg bg-emerald-50/70 text-emerald-900"><span class="font-bold">✓ 正：</span>${escapeHtml(mk.correctText)}</div>
+                    ${mk.note ? `<div class="text-slate-600">💡 ${escapeHtml(mk.note)}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- 4. 學習歷程時間軸 -->
+          <section class="lab-card p-4">
+            <h2 class="text-base font-bold text-slate-900 mb-2">4. 學習歷程時間軸 (${logs.length})</h2>
+            ${logs.length === 0 ? `
+              <p class="text-xs text-slate-500">尚無練習紀錄，前往「練習區」完成第一道題目吧！</p>
+            ` : `
+              <div class="space-y-2.5">
+                ${logs.slice(0, 20).map(log => `
+                  <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-1 text-xs">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-blue-800">${escapeHtml(log.mode)} · ${escapeHtml(log.theme || '')}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        log.rating === '完全正確' ? 'bg-emerald-100 text-emerald-800' :
+                        log.rating === '小瑕疵' ? 'bg-blue-100 text-blue-800' :
+                        'bg-amber-100 text-amber-800'
+                      }">
+                        ${escapeHtml(log.rating)}
+                      </span>
+                    </div>
+                    <p class="text-slate-800 font-medium leading-relaxed">「${escapeHtml(log.userAnswer)}」</p>
+                    <div class="text-[10px] text-slate-400">${formatDateTime(log.practicedAt)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function openMistakeEditorModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900">新增常見錯誤筆記</h3>
+            <button type="button" onclick="closeModal()" class="touch-btn px-2 text-sm text-slate-500">關閉</button>
+          </div>
+          <form id="mistake-editor-form" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">錯誤類型</label>
+              <select name="category" class="w-full touch-btn px-3 py-2 rounded-xl border border-slate-300">
+                ${MISTAKE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">錯誤原句 *</label>
+              <textarea name="wrongText" rows="2" required placeholder="例如：Although AI is convenient, but we should not rely on it." class="w-full p-3 rounded-xl border border-slate-300"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">正確寫法 *</label>
+              <textarea name="correctText" rows="2" required placeholder="例如：Although AI is convenient, we should not rely on it." class="w-full p-3 rounded-xl border border-slate-300"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">考前提醒重點</label>
+              <input type="text" name="note" placeholder="英文 Although 與 but 不可同時連用" class="w-full touch-btn px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <button type="submit" class="w-full touch-btn rounded-xl bg-blue-700 text-white font-bold py-3">儲存錯誤筆記</button>
+          </form>
+        </div>
+      `;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+
+      document.getElementById('mistake-editor-form').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        const entry = {
+          id: uid('mk'),
+          category: fd.get('category'),
+          wrongText: fd.get('wrongText').trim(),
+          correctText: fd.get('correctText').trim(),
+          note: fd.get('note').trim(),
+          createdAt: Date.now()
+        };
+        await DB.put('mistakes', entry);
+        await refreshStateFromDB();
+        closeModal();
+        renderApp();
+        showToast('已加入常見錯誤筆記本', 'success');
+      };
+    }
+
+    function deleteMistakeItem(id) {
+      openConfirmModal({
+        title: '刪除此筆錯誤筆記？',
+        message: '確定要移除這筆錯誤筆記嗎？',
+        confirmLabel: '刪除',
+        danger: true,
+        onConfirm: async () => {
+          await DB.delete('mistakes', id);
+          await refreshStateFromDB();
+          renderApp();
+          showToast('已刪除錯誤筆記', 'info');
+        }
+      });
+    }
+
+    async function exportFullJsonBackup() {
+      const payload = {
+        app: 'English Writing Lab',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        data: {
+          materials: AppState.materials,
+          practiceLogs: AppState.practiceLogs,
+          mistakes: AppState.mistakes
+        }
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const stamp = new Date().toISOString().slice(0, 10);
+      const fileName = `english-writing-lab-${stamp}.json`;
+
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+      showToast(`已匯出完整備份：${fileName}`, 'success');
+    }
+
+    function importFullJsonBackup(inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const mats = parsed?.data?.materials;
+          if (!Array.isArray(mats)) {
+            throw new Error('JSON 格式不符，找不到 materials 資料陣列');
+          }
+          const logs = Array.isArray(parsed?.data?.practiceLogs) ? parsed.data.practiceLogs : [];
+          const mks = Array.isArray(parsed?.data?.mistakes) ? parsed.data.mistakes : [];
+
+          const root = document.getElementById('modal-root');
+          root.innerHTML = `
+            <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl border border-slate-200">
+              <h3 class="text-base font-bold text-slate-900 mb-2">選擇 JSON 備份還原模式</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                備份檔包含 <strong>${mats.length}</strong> 則素材、<strong>${logs.length}</strong> 筆練習紀錄與 <strong>${mks.length}</strong> 筆錯誤筆記：
+              </p>
+              <div class="space-y-2.5">
+                <button type="button" id="json-merge" class="w-full touch-btn rounded-xl bg-blue-700 text-white text-sm font-bold py-2.5">
+                  合併匯入（保留現有資料，更新相同項目）
+                </button>
+                <button type="button" id="json-replace" class="w-full touch-btn rounded-xl bg-rose-600 text-white text-sm font-bold py-2.5">
+                  覆蓋還原（清空本機資料後完整還原）
+                </button>
+                <button type="button" onclick="closeModal()" class="w-full touch-btn rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold py-2.5">
+                  取消
+                </button>
+              </div>
+            </div>
+          `;
+          root.classList.remove('hidden');
+          root.classList.add('flex');
+
+          const executeRestore = async (replaceAll) => {
+            if (replaceAll) {
+              await Promise.all([DB.clear('materials'), DB.clear('practiceLogs'), DB.clear('mistakes')]);
+            }
+            for (const m of mats) if (m?.id) await DB.put('materials', m);
+            for (const l of logs) if (l?.id) await DB.put('practiceLogs', l);
+            for (const k of mks) if (k?.id) await DB.put('mistakes', k);
+            await refreshStateFromDB();
+            closeModal();
+            renderApp();
+            showToast(`已成功還原 ${mats.length} 則素材！`, 'success');
+          };
+
+          document.getElementById('json-merge').onclick = () => executeRestore(false);
+          document.getElementById('json-replace').onclick = () => executeRestore(true);
+        } catch (err) {
+          showToast(`還原失敗：${err.message}`, 'error');
+        } finally {
+          inputEl.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * ============================================================================
+     * 14. 主渲染引擎與應用程式初始化入口
+     * ============================================================================
+     */
+    function renderApp() {
+      const container = document.getElementById('app-container');
+      if (!container) return;
+
+      switch (AppState.activeTab) {
+        case 'home':
+          container.innerHTML = renderHomeTab();
+          break;
+        case 'import':
+          container.innerHTML = renderImportTab();
+          break;
+        case 'library':
+          container.innerHTML = renderLibraryTab();
+          break;
+        case 'practice':
+          container.innerHTML = renderPracticeTab();
+          break;
+        case 'records':
+          container.innerHTML = renderRecordsTab();
+          break;
+        default:
+          container.innerHTML = renderHomeTab();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      await DB.init();
+      await refreshStateFromDB();
+
+      // 若首次開啟資料庫為空，自動預載 4 筆精選學測範文高分素材
+      if (AppState.materials.length === 0) {
+        for (const starter of INITIAL_STARTER_MATERIALS) {
+          await DB.put('materials', { ...starter });
+        }
+        await refreshStateFromDB();
+      }
+
+      LocalModelEngine.updateHeaderBadge();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
